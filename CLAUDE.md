@@ -44,7 +44,7 @@ Three modules inside one app, shared by one family group:
 - **Store privacy**: store data is visible only to the store owner role by default; a family setting can share read-only access.
 - All database changes go through SQL migration files in `supabase/migrations/`. Never edit the database by hand.
 - **Document with JSDoc**: every exported function, hook, component and type gets a JSDoc comment (what it does, `@param`, `@returns`, `@throws` where relevant, and an `@example` for non-obvious logic). Add a short file-level comment explaining each module's purpose.
-- No secrets in the repo. Use `.env` (gitignored) and commit `.env.example`.
+- No secrets in the repo. Use `.env` (gitignored); there is no `.env.example`, the required variables are listed in README.md.
 
 ## 4. Folder structure
 
@@ -111,7 +111,7 @@ All tables also get created_at, updated_at, deleted_at.
 
 Functionality first. Screens in phases 1 to 4 are plain and functional: default components, no styling work.
 
-- **Phase 0: Setup.** Expo + TS strict, Expo Router, ESLint + Prettier, Jest, Supabase client, `.env.example`, folder skeleton, empty docs files, README setup steps.
+- **Phase 0: Setup.** Expo + TS strict, Expo Router, ESLint + Prettier, Jest, Supabase client, folder skeleton, empty docs files, README setup steps.
 - **Phase 1: Auth and family.** Sign up / log in, create a family, invite or join with a code, roles. RLS policies for families and profiles.
 - **Phase 2: Household ledger.** Add/edit/delete entries, list with filters (member, type, category, month), balance and totals logic with tests.
 - **Phase 3: Bills & Reminders.** CRUD for bills, due-date and installment math (with tests: month-end days like the 31st, last installment, Feb), schedule/cancel local notifications, reschedule all on app start and on any bill change, mark paid creates household expense.

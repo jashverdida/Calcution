@@ -10,6 +10,8 @@ Change log for Calcution, newest first. Details of each decision are in [docs/DE
 - **Phase 1: Auth and family.** Sign up / log in, create or join a family by invite code, roles, RLS.
 - **Phase 0: Setup.** Expo + TypeScript strict, Expo Router, ESLint, Prettier, Jest, Supabase client, docs skeleton.
 
+- Removed `.env.example`; README now lists the required env variables.
+
 ## Next
 - Phase 5: offline storage and sync queue.
 - Phase 6: real UI/UX design, large touch targets, Bisaya/Tagalog labels.
