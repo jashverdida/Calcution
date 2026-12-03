@@ -11,6 +11,12 @@ if (!url || !anonKey) {
   );
 }
 
+/**
+ * Shared Supabase client for the whole app. Import it only from feature `api/` modules.
+ * The session is persisted in AsyncStorage so users stay logged in across restarts.
+ * Config comes from `.env` (see `.env.example`); the anon key is safe to ship because
+ * Row Level Security enforces family-scoped access.
+ */
 export const supabase = createClient(url, anonKey, {
   auth: {
     storage: AsyncStorage,

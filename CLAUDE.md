@@ -43,6 +43,7 @@ Three modules inside one app, shared by one family group:
 - **Every table is family-scoped** with `family_id` and protected by RLS. A user can only read/write their own family's data.
 - **Store privacy**: store data is visible only to the store owner role by default; a family setting can share read-only access.
 - All database changes go through SQL migration files in `supabase/migrations/`. Never edit the database by hand.
+- **Document with JSDoc**: every exported function, hook, component and type gets a JSDoc comment (what it does, `@param`, `@returns`, `@throws` where relevant, and an `@example` for non-obvious logic). Add a short file-level comment explaining each module's purpose.
 - No secrets in the repo. Use `.env` (gitignored) and commit `.env.example`.
 
 ## 4. Folder structure
@@ -128,6 +129,6 @@ Functionality first. Screens in phases 1 to 4 are plain and functional: default 
 
 ## 8. Open questions (ask Jash when relevant)
 
-- Should store data be shared read-only with the family by default?
-- Any additional features planned beyond the three modules?
+- ~~Should store data be shared read-only with the family by default?~~ Answered: private by default (store owner only); a family setting can enable read-only sharing.
+- ~~Any additional features planned beyond the three modules?~~ Answered: not now. Extra features only after the first three modules succeed.
 - Categories list for household and store expenses (start with a sensible default set, editable later).
