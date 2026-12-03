@@ -1,6 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
-import { Alert, ScrollView, Switch, Text, View } from 'react-native';
+import { Alert, Pressable, ScrollView, Switch, Text, View } from 'react-native';
 import { signOut } from '@/features/auth';
 import {
   canManageFamily,
@@ -32,7 +32,7 @@ export default function SettingsScreen() {
   const isAdmin = canManageFamily(profile.role);
   const adminCount = members.filter((m) => m.role === 'admin').length;
 
-  /** Copies the invite code to the clipboard and briefly shows "Copied!". */
+  /** Copies the invite code to the clipboard (called when the code is tapped) and briefly shows "Copied!". */
   async function copyCode() {
     await Clipboard.setStringAsync(family!.inviteCode);
     setCopied(true);
@@ -57,26 +57,26 @@ export default function SettingsScreen() {
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
       <Text style={{ fontSize: 20, fontWeight: '700' }}>{family.name}</Text>
-      <Text>Invite code</Text>
-      <Text
-        selectable
-        accessibilityLabel={`Invite code ${family.inviteCode.split('').join(' ')}`}
-        style={{
-          fontSize: 36,
-          fontWeight: '800',
-          letterSpacing: 6,
-          textAlign: 'center',
-          fontVariant: ['tabular-nums'],
-          paddingVertical: 12,
-        }}
-      >
-        {family.inviteCode}
-      </Text>
-      <Button
-        title={copied ? 'Copied!' : 'Copy invite code'}
-        variant="secondary"
+      <Text>Invite code (tap to copy)</Text>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Invite code ${family.inviteCode.split('').join(' ')}. Tap to copy`}
         onPress={copyCode}
-      />
+        style={{ paddingVertical: 12 }}
+      >
+        <Text
+          style={{
+            fontSize: 36,
+            fontWeight: '800',
+            letterSpacing: 6,
+            textAlign: 'center',
+            fontVariant: ['tabular-nums'],
+          }}
+        >
+          {family.inviteCode}
+        </Text>
+        <Text style={{ textAlign: 'center', color: '#6b7280' }}>{copied ? 'Copied!' : ' '}</Text>
+      </Pressable>
       {isAdmin ? (
         <Button
           title="New invite code"
