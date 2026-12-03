@@ -1,10 +1,13 @@
 /**
- * Hook that loads the members of the caller's family.
+ * Hook that loads the members of the caller's family (works offline from the saved copy).
  * @module features/family/hooks/use-family-members
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useOfflineResource } from '@/lib/offline';
 import { fetchMembers } from '../api/family-api';
 import type { Profile } from '../types';
+
+const NONE: Profile[] = [];
+const TABLES = ['profiles'] as const;
 
 /**
  * Loads all members of the current family.
@@ -12,26 +15,11 @@ import type { Profile } from '../types';
  * @returns `members`, a `loading` flag, an `error` message and `reload()`.
  */
 export function useFamilyMembers() {
-  const [members, setMembers] = useState<Profile[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const reload = useCallback(async () => {
-    try {
-      setMembers(await fetchMembers());
-      setError(null);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to load members');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    // Fetch-on-mount: state is set only after the awaited request resolves.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void reload();
-  }, [reload]);
-
-  return { members, loading, error, reload };
+  const { data, loading, error, reload } = useOfflineResource({
+    key: 'members',
+    tables: TABLES,
+    fetcher: fetchMembers,
+    initial: NONE,
+  });
+  return { members: data, loading, error, reload };
 }

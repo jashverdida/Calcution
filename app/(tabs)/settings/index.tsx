@@ -15,6 +15,7 @@ import {
   type Role,
 } from '@/features/family';
 import { sendTestNotification } from '@/lib/notifications';
+import { useSync } from '@/lib/offline';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ListItem } from '@/components/ui/list-item';
@@ -30,6 +31,7 @@ export default function SettingsScreen() {
   const { profile, family, refresh } = useFamily();
   const { members, reload } = useFamilyMembers();
   const { session } = useSession();
+  const { status, clearAll } = useSync();
   const [copied, setCopied] = useState(false);
   const [nameDraft, setNameDraft] = useState<string | null>(null); // null = not editing
   if (!profile || !family) return null;
@@ -42,6 +44,24 @@ export default function SettingsScreen() {
     await Clipboard.setStringAsync(family!.inviteCode);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  }
+
+  /** Logs out, first warning if changes have not synced (they would be lost) and wiping the saved copy. */
+  function confirmLogout() {
+    const waiting = status.pending + status.failed;
+    const logout = async () => {
+      await clearAll();
+      await signOut();
+    };
+    if (waiting === 0) return void logout();
+    Alert.alert(
+      'Changes not synced yet',
+      `${waiting} change${waiting === 1 ? ' has' : 's have'} not reached the server. If you log out now they will be lost.`,
+      [
+        { text: 'Stay logged in', style: 'cancel' },
+        { text: 'Log out and discard', style: 'destructive', onPress: () => void logout() },
+      ],
+    );
   }
 
   async function attempt(action: () => Promise<unknown>) {
@@ -168,7 +188,7 @@ export default function SettingsScreen() {
           );
         }}
       />
-      <Button title="Log out" onPress={() => void signOut()} />
+      <Button title="Log out" onPress={confirmLogout} />
     </ScrollView>
   );
 }

@@ -93,6 +93,10 @@ All have `id` (client UUID), `family_id`, `created_at`, `updated_at`, `deleted_a
 Triggers `apply_sale_stock` / `apply_restock_stock` keep `products.stock_qty` in step with sales and restocks (and their voids).
 Customer balance = sum(charge) - sum(payment); profit = sum(qty x price) - sum(qty x cost) - store expenses (computed in `features/store/logic`).
 
+## `stock_adjustments` (0009)
+
+`id`, `family_id`, `product_id`, `delta` (int, not 0), `created_by`, timestamps. A stock recount is stored as a +/- delta (via `adjust_stock`), so an offline recount cannot overwrite sales made elsewhere. SELECT follows the Store privacy rules; writes only through `adjust_stock`.
+
 ## Functions
 
 - `set_updated_at()`: trigger function.
@@ -105,6 +109,8 @@ Customer balance = sum(charge) - sum(payment); profit = sum(qty x price) - sum(q
 - `mark_bill_paid(p_bill_id, p_period, p_amount_centavos, p_payment_id, p_entry_id)` (0005): atomically inserts the household expense (category `Bills`) and the payment; idempotent per bill+period; locks the bill row.
 - `unmark_bill_paid(p_payment_id)` (0005): soft-deletes the payment and its expense.
 - `delete_bill(p_id)` (0005): soft delete, admin only.
+- (0009) `log_sale`, `log_restock`, `record_credit_payment` and `mark_bill_paid` were re-created with optional timestamp parameters (`p_sold_at`, `p_restocked_at`, `p_occurred_at`, `p_paid_at`; `log_sale` also takes `p_unit_price_centavos` / `p_unit_cost_centavos`) so records made offline keep their real time and price. Timestamps more than 10 minutes in the future are rejected (`check_not_future`). `adjust_stock(p_id, p_product_id, p_delta)` is new and idempotent.
+- (0009) All data tables are added to the `supabase_realtime` publication.
 - `can_read_store()`, `can_write_store()` (0007): store privacy helpers used by RLS.
 - Store RPCs (0008, store owner only): `log_sale` (snapshots price/cost, adds the utang charge for credit sales), `void_sale`, `log_restock` (optionally updates product cost), `void_restock`, `record_credit_payment` (refuses to exceed what is owed), `void_credit_payment`, `delete_store_record(table, id)` (products, customers with no balance, store_expenses). All idempotent on their client-generated ids where it matters.
 

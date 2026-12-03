@@ -1,67 +1,64 @@
 /**
  * Hook that loads the family's household entries and exposes create/update/delete actions.
+ * Works offline: it shows the saved copy, and changes are queued and sent when possible.
  * @module features/household/hooks/use-household-entries
  */
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { useFamily } from '@/features/family';
 import { newId } from '@/lib/ids';
-import { createEntry, deleteEntry, listEntries, updateEntry } from '../api/household-api';
+import { formatPHP } from '@/lib/money';
+import { useOfflineResource, useSync } from '@/lib/offline';
+import { listEntries } from '../api/household-api';
+import { applyHouseholdOps } from '../logic/apply-ops';
+import { createEntryOp, deleteEntryOp, updateEntryOp } from '../ops';
 import type { EntryInput, HouseholdEntry } from '../types';
 
+const NONE: HouseholdEntry[] = [];
+/** Server tables that affect this list (bills create entries when marked paid). */
+const TABLES = ['household_entries'] as const;
+
 /**
- * Loads entries on mount and after every change made through it.
- *
- * @returns `entries` (newest first), `loading`, `error`, `reload()`, and the mutations
- * `add(input)`, `edit(id, input)` and `remove(id)`. Mutations throw on failure so screens can
- * show the message; the list is reloaded on success.
+ * @returns `entries` (newest first, including changes not yet synced), `loading`, `error`,
+ * `stale` (showing the saved copy), `reload()`, and `add`, `edit`, `remove`. The actions return
+ * as soon as the change is saved on the phone; the server is updated in the background, and any
+ * rejection appears in the Sync screen.
  */
 export function useHouseholdEntries() {
   const { profile } = useFamily();
-  const [entries, setEntries] = useState<HouseholdEntry[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const reload = useCallback(async () => {
-    try {
-      setEntries(await listEntries());
-      setError(null);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to load entries');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    // Fetch-on-mount: state is set only after the awaited request resolves.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    void reload();
-  }, [reload]);
+  const { enqueue } = useSync();
+  const { data, loading, error, stale, reload } = useOfflineResource({
+    key: 'household_entries',
+    tables: TABLES,
+    fetcher: listEntries,
+    initial: NONE,
+    overlay: applyHouseholdOps,
+  });
 
   const add = useCallback(
     async (input: EntryInput) => {
       if (!profile) throw new Error('Not signed in to a family');
-      await createEntry({ id: newId(), familyId: profile.familyId, createdBy: profile.id, input });
-      await reload();
+      await enqueue(
+        createEntryOp({ id: newId(), familyId: profile.familyId, createdBy: profile.id, input }),
+      );
     },
-    [profile, reload],
+    [profile, enqueue],
   );
 
   const edit = useCallback(
     async (id: string, input: EntryInput) => {
-      await updateEntry(id, input);
-      await reload();
+      await enqueue(updateEntryOp(id, input));
     },
-    [reload],
+    [enqueue],
   );
 
   const remove = useCallback(
     async (id: string) => {
-      await deleteEntry(id);
-      await reload();
+      const entry = data.find((e) => e.id === id);
+      const summary = entry ? `${formatPHP(entry.amountCentavos)} ${entry.type}` : 'entry';
+      await enqueue(deleteEntryOp(id, summary));
     },
-    [reload],
+    [data, enqueue],
   );
 
-  return { entries, loading, error, reload, add, edit, remove };
+  return { entries: data, loading, error, stale, reload, add, edit, remove };
 }

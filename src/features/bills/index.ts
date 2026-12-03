@@ -5,6 +5,8 @@
 export { BillForm } from './components/bill-form';
 export { BillListItem } from './components/bill-list-item';
 export { ReminderSync } from './components/reminder-sync';
+export { BILL_OPS } from './ops';
+export { billOpHandlers } from './sync';
 export { useBills } from './hooks/use-bills';
 export { installmentProgress } from './logic/installments';
 export { billOccurrences, billStatus, currentOccurrence } from './logic/occurrences';

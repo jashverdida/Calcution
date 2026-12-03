@@ -1,20 +1,34 @@
 import { Slot } from 'expo-router';
-import { FamilyProvider } from '@/features/family';
 import { SessionProvider, useSession } from '@/features/auth';
+import { billOpHandlers } from '@/features/bills';
+import { FamilyProvider } from '@/features/family';
+import { householdOpHandlers } from '@/features/household';
+import { SyncProvider } from '@/lib/offline';
 
-/** Loads the family for whoever is logged in; resets when they log out. */
-function FamilyGate({ children }: { children: React.ReactNode }) {
+/** All operation handlers, by type. Module-level so the sync engine is created only once. */
+const OP_HANDLERS = { ...householdOpHandlers, ...billOpHandlers };
+
+/** Server tables whose live changes (from other family members) refresh the screens. */
+const REALTIME_TABLES = ['families', 'profiles', 'household_entries', 'bills', 'bill_payments'];
+
+/** Starts offline sync and loads the family for whoever is logged in; both reset on logout. */
+function AppProviders({ children }: { children: React.ReactNode }) {
   const { session } = useSession();
-  return <FamilyProvider userId={session?.user.id ?? null}>{children}</FamilyProvider>;
+  const userId = session?.user.id ?? null;
+  return (
+    <SyncProvider userId={userId} handlers={OP_HANDLERS} realtimeTables={REALTIME_TABLES}>
+      <FamilyProvider userId={userId}>{children}</FamilyProvider>
+    </SyncProvider>
+  );
 }
 
-/** Root layout: auth session -> family -> routes. Route guards live in the group layouts. */
+/** Root layout: auth session -> offline sync -> family -> routes. Route guards live in the group layouts. */
 export default function RootLayout() {
   return (
     <SessionProvider>
-      <FamilyGate>
+      <AppProviders>
         <Slot />
-      </FamilyGate>
+      </AppProviders>
     </SessionProvider>
   );
 }

@@ -10,6 +10,7 @@ export {
   setStoreShared,
   updateDisplayName,
 } from './api/family-api';
+export { ConnectionProblem } from './components/connection-problem';
 export { FamilyProvider, useFamily } from './hooks/use-family';
 export { useFamilyMembers } from './hooks/use-family-members';
 export { isValidInviteCode, normalizeInviteCode } from './logic/normalize-invite-code';

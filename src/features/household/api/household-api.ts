@@ -50,7 +50,8 @@ export async function listEntries(): Promise<HouseholdEntry[]> {
 }
 
 /**
- * Creates an entry. The id is generated on the client so the same call can be queued offline later.
+ * Creates an entry. The id is generated on the client, and retrying with the same id is harmless
+ * (a duplicate is ignored), which is what makes offline replay safe.
  *
  * @param params.id - Client-generated UUID (see `newId`).
  * @param params.familyId - The caller's family.
@@ -65,16 +66,19 @@ export async function createEntry(params: {
   input: EntryInput;
 }): Promise<void> {
   const { id, familyId, createdBy, input } = params;
-  const { error } = await supabase.from('household_entries').insert({
-    id,
-    family_id: familyId,
-    created_by: createdBy,
-    type: input.type,
-    amount_centavos: input.amountCentavos,
-    category: input.category,
-    note: input.note,
-    occurred_at: input.occurredAt.toISOString(),
-  });
+  const { error } = await supabase.from('household_entries').upsert(
+    {
+      id,
+      family_id: familyId,
+      created_by: createdBy,
+      type: input.type,
+      amount_centavos: input.amountCentavos,
+      category: input.category,
+      note: input.note,
+      occurred_at: input.occurredAt.toISOString(),
+    },
+    { onConflict: 'id', ignoreDuplicates: true },
+  );
   if (error) throw new Error(error.message);
 }
 

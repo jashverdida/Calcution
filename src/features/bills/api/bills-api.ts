@@ -85,7 +85,7 @@ export async function listPayments(): Promise<BillPayment[]> {
 }
 
 /**
- * Creates a bill. The id is generated on the client (offline-ready).
+ * Creates a bill. The id is generated on the client; retrying with the same id is harmless.
  *
  * @param params.id - Client-generated UUID.
  * @param params.familyId - The caller's family.
@@ -97,19 +97,22 @@ export async function createBill(params: {
   input: BillInput;
 }): Promise<void> {
   const { id, familyId, input } = params;
-  const { error } = await supabase.from('bills').insert({
-    id,
-    family_id: familyId,
-    name: input.name,
-    kind: input.kind,
-    amount_centavos: input.amountCentavos,
-    total_amount_centavos: input.totalAmountCentavos,
-    due_day: input.dueDay,
-    start_date: input.startDate,
-    total_installments: input.totalInstallments,
-    remind_days_before: input.remindDaysBefore,
-    active: input.active,
-  });
+  const { error } = await supabase.from('bills').upsert(
+    {
+      id,
+      family_id: familyId,
+      name: input.name,
+      kind: input.kind,
+      amount_centavos: input.amountCentavos,
+      total_amount_centavos: input.totalAmountCentavos,
+      due_day: input.dueDay,
+      start_date: input.startDate,
+      total_installments: input.totalInstallments,
+      remind_days_before: input.remindDaysBefore,
+      active: input.active,
+    },
+    { onConflict: 'id', ignoreDuplicates: true },
+  );
   if (error) throw new Error(error.message);
 }
 
@@ -148,6 +151,7 @@ export async function deleteBill(id: string): Promise<void> {
  * @param params.amountCentavos - Amount actually paid (may differ from the planned amount).
  * @param params.paymentId - Client-generated UUID for the payment.
  * @param params.entryId - Client-generated UUID for the household entry.
+ * @param params.paidAt - When it was actually paid (ISO); may be earlier than now if recorded offline.
  */
 export async function markBillPaid(params: {
   billId: string;
@@ -155,6 +159,7 @@ export async function markBillPaid(params: {
   amountCentavos: number;
   paymentId: string;
   entryId: string;
+  paidAt: string;
 }): Promise<void> {
   const { error } = await supabase.rpc('mark_bill_paid', {
     p_bill_id: params.billId,
@@ -162,6 +167,7 @@ export async function markBillPaid(params: {
     p_amount_centavos: params.amountCentavos,
     p_payment_id: params.paymentId,
     p_entry_id: params.entryId,
+    p_paid_at: params.paidAt,
   });
   if (error) throw new Error(error.message);
 }
