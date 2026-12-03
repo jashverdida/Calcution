@@ -46,7 +46,12 @@ export default function OnboardingScreen() {
 
   function join() {
     const normalized = normalizeInviteCode(code);
-    if (!isValidInviteCode(normalized)) return Alert.alert('Enter the 8-character invite code');
+    if (!isValidInviteCode(normalized)) {
+      return Alert.alert(
+        'Check the invite code',
+        `Read ${normalized.length} letters/digits ("${normalized}"), but it needs exactly 8.`,
+      );
+    }
     return run(() => joinFamily(normalized, displayName));
   }
 

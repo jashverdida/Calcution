@@ -10,10 +10,11 @@ describe('isValidInviteCode', () => {
   it('accepts 8 chars from the allowed alphabet', () => {
     expect(isValidInviteCode('ABCD2345')).toBe(true);
   });
-  it('rejects wrong length and look-alike characters', () => {
+  it('rejects wrong length', () => {
     expect(isValidInviteCode('ABCD234')).toBe(false);
     expect(isValidInviteCode('ABCD23450')).toBe(false);
-    expect(isValidInviteCode('ABCD234O')).toBe(false);
-    expect(isValidInviteCode('ABCD2341')).toBe(false);
+  });
+  it('leaves alphabet checks to the server', () => {
+    expect(isValidInviteCode('ABCD2341')).toBe(true);
   });
 });

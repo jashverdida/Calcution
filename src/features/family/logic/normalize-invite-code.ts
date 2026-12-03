@@ -16,10 +16,12 @@ export function normalizeInviteCode(input: string): string {
 }
 
 /**
- * Checks that a (normalized) code has the right shape. Does not check that it exists.
+ * Checks that a (normalized) code has the right shape: exactly 8 letters/digits.
+ * It does not check the alphabet or that the family exists; the server does that and
+ * answers "Invalid invite code", which is clearer than rejecting look-alike characters here.
  *
  * @example isValidInviteCode('ABCD2345') // true
  */
 export function isValidInviteCode(code: string): boolean {
-  return new RegExp(`^[A-HJ-NP-Z2-9]{${INVITE_CODE_LENGTH}}$`).test(code);
+  return new RegExp(`^[A-Z0-9]{${INVITE_CODE_LENGTH}}$`).test(code);
 }
