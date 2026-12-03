@@ -1,7 +1,73 @@
-# Family Ledger
+# Calcution
 
-A family finance mobile app (Expo + React Native + Supabase) with three modules: Store (sari-sari),
-Household ledger, and Bills & Reminders. See [CLAUDE.md](CLAUDE.md) for the full spec and rules,
+**Calcution** is a family finance mobile app for a Filipino household, built with Expo + React Native +
+Supabase. One app, one shared family group, three modules. Currency is PHP and the timezone is Asia/Manila.
+
+## What it does
+
+### 1. Store (owner: Mama)
+Tracks a small sari-sari store.
+- Products with cost price (puhunan), selling price and stock count
+- Fast sale logging (pick product, quantity, done) and restocks
+- Utang ledger: customers who buy on credit, what they owe, partial payments
+- Profit summary (daily / weekly / monthly): revenue minus cost of goods sold, plus other store expenses
+- Private by default (store owner only); a family setting can share read-only access
+
+### 2. Household (all family members)
+A shared ledger.
+- Entry types: money added, deduction, expense
+- Every entry records who added it, when, category and an optional note
+- Running household balance and totals per category and per period
+- Filters by type, category and month
+
+### 3. Bills & Reminders
+- Recurring bills (WiFi, electricity, water): amount and due day of month
+- Installments (Shopee PayLater, TikTok PayLater, others): total, number of months, monthly amount, start date
+- Local notifications N days before the due date (default 3) and on the due date; they fire offline
+- Marking a bill paid creates a matching Household expense automatically (no double entry)
+
+## Tech stack
+
+- Expo (managed workflow) + React Native + TypeScript (strict), Expo Router
+- Supabase: Auth, Postgres, Row Level Security, Realtime
+- expo-notifications for local scheduled reminders (needs a development build, not Expo Go)
+- Jest for unit tests, ESLint + Prettier
+- Primary target is Android, but the code stays cross-platform
+
+## Key design rules
+
+- Money is stored as integer centavos (`amount_centavos`), never floats; formatted only for display.
+- Business logic lives in pure, unit-tested functions in `src/features/<name>/logic/`.
+- Sales snapshot unit price and cost, so editing a product never changes past profit.
+- Offline-ready data: client-generated UUIDs, `created_at`, `updated_at`, soft delete via `deleted_at`.
+- Every table has `family_id` and is protected by RLS.
+
+## Project structure
+
+```
+app/            Expo Router routes only (thin screens)
+src/features/   auth, family, household, bills, store (api / hooks / logic / components)
+src/components/ui/  shared UI primitives
+src/lib/        supabase, notifications, money, dates
+supabase/migrations/  SQL migrations (the only way to change the database)
+docs/           ARCHITECTURE.md, SCHEMA.md, DECISIONS.md
+```
+
+Features import from each other only through their `index.ts`.
+
+## Status
+
+| Phase | Scope | State |
+| --- | --- | --- |
+| 0 | Setup | Done |
+| 1 | Auth, family, roles, RLS | Done |
+| 2 | Household ledger | Done |
+| 3 | Bills, installments, reminders | Done |
+| 4 | Store, utang, profit | Done |
+| 5 | Offline support and sync | Planned |
+| 6 | UI/UX, Bisaya/Tagalog labels, theme | Planned |
+
+See [UPDATES.md](UPDATES.md) for the change log, [CLAUDE.md](CLAUDE.md) for the full spec and rules,
 and [docs/](docs/) for architecture, schema and decisions.
 
 ## Setup

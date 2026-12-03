@@ -1,0 +1,15 @@
+# Updates
+
+Change log for Calcution, newest first. Details of each decision are in [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## 2026-12-03
+- **Phase 4: Store.** Products, sales, restocks, store expenses, utang ledger and profit summaries.
+- **Phase 3: Bills & Reminders.** Recurring bills, installments, local notifications, mark-paid creates a household expense.
+- **Phase 2: Household ledger.** Add/edit/delete entries, filters, balance and totals, permissions.
+- Settings: editable profile name; invite code shown large, tap to copy.
+- **Phase 1: Auth and family.** Sign up / log in, create or join a family by invite code, roles, RLS.
+- **Phase 0: Setup.** Expo + TypeScript strict, Expo Router, ESLint, Prettier, Jest, Supabase client, docs skeleton.
+
+## Next
+- Phase 5: offline storage and sync queue.
+- Phase 6: real UI/UX design, large touch targets, Bisaya/Tagalog labels.
