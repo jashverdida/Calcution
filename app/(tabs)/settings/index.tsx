@@ -1,19 +1,21 @@
 import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
 import { Alert, Pressable, ScrollView, Switch, Text, View } from 'react-native';
-import { signOut } from '@/features/auth';
+import { signOut, useSession } from '@/features/auth';
 import {
   canManageFamily,
   ROLES,
   rotateInviteCode,
   setMemberRole,
   setStoreShared,
+  updateDisplayName,
   useFamily,
   useFamilyMembers,
   validateRoleChange,
   type Role,
 } from '@/features/family';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { ListItem } from '@/components/ui/list-item';
 
 const ROLE_LABELS: Record<Role, string> = {
@@ -26,7 +28,9 @@ const ROLE_LABELS: Record<Role, string> = {
 export default function SettingsScreen() {
   const { profile, family, refresh } = useFamily();
   const { members, reload } = useFamilyMembers();
+  const { session } = useSession();
   const [copied, setCopied] = useState(false);
+  const [nameDraft, setNameDraft] = useState<string | null>(null);
   if (!profile || !family) return null;
 
   const isAdmin = canManageFamily(profile.role);
@@ -56,7 +60,27 @@ export default function SettingsScreen() {
 
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
-      <Text style={{ fontSize: 20, fontWeight: '700' }}>{family.name}</Text>
+      <Text style={{ fontWeight: '700' }}>Your profile</Text>
+      <Input
+        label="Your name"
+        value={nameDraft ?? profile.displayName}
+        onChangeText={setNameDraft}
+      />
+      <Text>Email: {session?.user.email ?? ''}</Text>
+      <Text>Role: {ROLE_LABELS[profile.role]}</Text>
+      {nameDraft !== null && nameDraft.trim() !== profile.displayName ? (
+        <Button
+          title="Save name"
+          onPress={() =>
+            attempt(async () => {
+              await updateDisplayName(profile.id, nameDraft);
+              setNameDraft(null);
+            })
+          }
+        />
+      ) : null}
+
+      <Text style={{ fontSize: 20, fontWeight: '700', marginTop: 12 }}>{family.name}</Text>
       <Text>Invite code (tap to copy)</Text>
       <Pressable
         accessibilityRole="button"

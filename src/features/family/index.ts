@@ -8,6 +8,7 @@ export {
   rotateInviteCode,
   setMemberRole,
   setStoreShared,
+  updateDisplayName,
 } from './api/family-api';
 export { FamilyProvider, useFamily } from './hooks/use-family';
 export { useFamilyMembers } from './hooks/use-family-members';

@@ -124,3 +124,22 @@ export async function setStoreShared(familyId: string, shared: boolean): Promise
     await supabase.from('families').update({ store_shared_with_family: shared }).eq('id', familyId),
   );
 }
+
+/**
+ * Changes the caller's own display name (the only profile column a member may edit).
+ *
+ * @param userId - The caller's user id.
+ * @param displayName - New name; must not be blank.
+ * @throws If the name is blank or the update is refused.
+ */
+export async function updateDisplayName(userId: string, displayName: string): Promise<void> {
+  const name = displayName.trim();
+  if (name.length === 0) throw new Error('Name cannot be blank');
+  const { data, error } = await supabase
+    .from('profiles')
+    .update({ display_name: name })
+    .eq('id', userId)
+    .select('id');
+  if (error) throw new Error(error.message);
+  if (!data || data.length === 0) throw new Error('Could not update your name');
+}
