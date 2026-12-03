@@ -73,7 +73,7 @@ and [docs/](docs/) for architecture, schema and decisions.
 ## Setup
 
 1. Install Node 20+ and run `npm install`.
-2. Copy `.env.example` to `.env` and fill in your Supabase URL and anon key.
+2. Create a `.env` file with `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` (your Supabase project values).
 3. Create a Supabase project. In the SQL editor, run each file in `supabase/migrations/` in order (`0001`, `0002`, ...). For development, turn off Authentication > Providers > Email > "Confirm email".
 4. Build a development client (notifications do not work in Expo Go):
    `npx eas build --profile development --platform android`, install it, then `npm run dev-client`.
