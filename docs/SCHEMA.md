@@ -30,6 +30,23 @@ centavos (`*_centavos`). Every data table is family-scoped with `family_id` and 
 | role                               | user_role        | default `member`                                                |
 | created_at, updated_at, deleted_at | timestamptz      |                                                                 |
 
+## `household_entries` (0004)
+
+| Column                             | Type             | Notes                                        |
+| ---------------------------------- | ---------------- | -------------------------------------------- |
+| id                                 | uuid pk          | client-generated                             |
+| family_id                          | uuid fk families |                                              |
+| type                               | entry_type       |                                              |
+| amount_centavos                    | bigint           | > 0; sign comes from `type`                  |
+| category                           | text             | not blank; free text (app suggests defaults) |
+| note                               | text null        |                                              |
+| created_by                         | uuid fk profiles |                                              |
+| occurred_at                        | timestamptz      | when the money moved                         |
+| source_bill_payment_id             | uuid null        | set by Bills (Phase 3); FK added then        |
+| created_at, updated_at, deleted_at | timestamptz      |                                              |
+
+Balance = sum(add) - sum(deduction) - sum(expense), computed in `features/household/logic/balance.ts`, never stored.
+
 ## Functions
 
 - `set_updated_at()`: trigger function.
@@ -38,8 +55,10 @@ centavos (`*_centavos`). Every data table is family-scoped with `family_id` and 
 - RPCs (0003, SECURITY DEFINER, authenticated only): `create_family(p_name, p_display_name)`,
   `join_family(p_code, p_display_name)`, `rotate_invite_code()` (admin), `set_member_role(p_user_id, p_role)`
   (admin; refuses to remove the last admin).
+- `delete_household_entry(p_id)` (0004): soft delete; creator or admin only.
 
 ## RLS summary
 
 - `families`: members SELECT their own family. Admin may UPDATE only `name` and `store_shared_with_family` (column grants). No INSERT/DELETE (use RPCs).
 - `profiles`: members SELECT profiles in their family. A user may UPDATE only their own `display_name`. Roles change only via `set_member_role`.
+- `household_entries`: members SELECT their family's non-deleted rows. Any member INSERTs with their own `family_id` and `created_by`. UPDATE only by the creator or an admin, limited to type/amount/category/note/occurred_at (column grants). Delete via RPC only.

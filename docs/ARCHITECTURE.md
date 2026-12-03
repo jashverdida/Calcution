@@ -25,3 +25,11 @@ family for the session's user. Route groups guard access declaratively:
 
 A user has no `profiles` row until they create or join a family, which is why those steps are RPCs.
 Roles and the invite code are changed only through admin-only RPCs.
+
+## Household flow (Phase 2)
+
+Route screens (`app/(tabs)/household/`) call `useHouseholdEntries()` (loads via `api/household-api.ts`).
+All numbers on screen come from pure functions in `features/household/logic/` (`computeBalance`,
+`totalsByType`, `filterEntries`, ...). Forms are validated by `validateEntryForm`, which converts typed pesos to
+integer centavos and a Manila date to a timestamp. Month grouping uses Manila time (`lib/dates.ts`), so entries
+near midnight at month end land in the right month. Permissions in the UI (`canEditEntry`) mirror the RLS policy.
