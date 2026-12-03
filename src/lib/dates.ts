@@ -1,7 +1,6 @@
 /**
- * Asia/Manila date helpers. Manila is UTC+8 all year (no daylight saving), so a fixed offset is
+ * Asia/Manila date and due-date helpers. Manila is UTC+8 all year (no daylight saving), so a fixed offset is
  * exact and avoids depending on `Intl` timezone support in the JS engine.
- * Due-date math for bills is added in Phase 3.
  * @module lib/dates
  */
 
@@ -76,4 +75,83 @@ export function parseManilaDate(text: string): Date | null {
     return null;
   }
   return new Date(probe.getTime() + 12 * HOUR_MS - MANILA_OFFSET_MS);
+}
+
+/**
+ * Number of days in a calendar month.
+ *
+ * @param year - Four-digit year.
+ * @param month - 1-12.
+ * @example daysInMonth(2028, 2) // 29
+ */
+export function daysInMonth(year: number, month: number): number {
+  return new Date(Date.UTC(year, month, 0)).getUTCDate();
+}
+
+/**
+ * Adds whole months to a `'YYYY-MM'` key.
+ *
+ * @example addMonths('2026-11', 3) // '2027-02'
+ * @example addMonths('2026-01', -1) // '2025-12'
+ * @throws If `key` is not a valid month key.
+ */
+export function addMonths(key: string, count: number): string {
+  const { start } = monthRange(key);
+  const [year, month] = monthKey(start).split('-').map(Number);
+  const index = year * 12 + (month - 1) + count;
+  return `${Math.floor(index / 12)}-${String((index % 12) + 1).padStart(2, '0')}`;
+}
+
+/**
+ * The due date of a monthly bill in a given month, clamped to the month's last day, so a due day
+ * of 31 becomes Feb 28/29, Apr 30, and so on.
+ *
+ * @param dueDay - 1-31.
+ * @param period - Month as `'YYYY-MM'`.
+ * @returns `'YYYY-MM-DD'`.
+ * @example dueDateForPeriod(31, '2026-02') // '2026-02-28'
+ */
+export function dueDateForPeriod(dueDay: number, period: string): string {
+  monthRange(period); // validates the key
+  const [year, month] = period.split('-').map(Number);
+  const day = Math.min(Math.max(dueDay, 1), daysInMonth(year, month));
+  return `${period}-${String(day).padStart(2, '0')}`;
+}
+
+/**
+ * Adds days to a `'YYYY-MM-DD'` date (negative to subtract).
+ *
+ * @example addDays('2026-03-01', -1) // '2026-02-28'
+ * @throws If `date` is not a real calendar date.
+ */
+export function addDays(date: string, days: number): string {
+  const parsed = parseManilaDate(date);
+  if (!parsed) throw new Error(`Invalid date: ${date}`);
+  return toManilaDateString(new Date(parsed.getTime() + days * 24 * HOUR_MS));
+}
+
+/**
+ * Whole days from `from` to `to` (both `'YYYY-MM-DD'`); negative if `to` is earlier.
+ *
+ * @example daysBetween('2026-12-01', '2026-12-04') // 3
+ */
+export function daysBetween(from: string, to: string): number {
+  const a = parseManilaDate(from);
+  const b = parseManilaDate(to);
+  if (!a || !b) throw new Error('Invalid date');
+  return Math.round((b.getTime() - a.getTime()) / (24 * HOUR_MS));
+}
+
+/**
+ * The instant of a given wall-clock time in Manila.
+ *
+ * @param date - `'YYYY-MM-DD'`.
+ * @param hour - 0-23.
+ * @param minute - 0-59.
+ * @example manilaDateTime('2026-12-15', 8, 0).toISOString() // '2026-12-15T00:00:00.000Z'
+ */
+export function manilaDateTime(date: string, hour: number, minute = 0): Date {
+  const noon = parseManilaDate(date);
+  if (!noon) throw new Error(`Invalid date: ${date}`);
+  return new Date(noon.getTime() + (hour - 12) * HOUR_MS + minute * 60 * 1000);
 }

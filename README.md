@@ -16,3 +16,14 @@ and [docs/](docs/) for architecture, schema and decisions.
 
 - `npm test`: unit tests (Jest)
 - `npm run lint` / `npm run format` / `npm run typecheck`
+
+## Development build (needed for notifications)
+
+Expo Go cannot test scheduled notifications, so use a development build:
+
+1. `npx eas-cli@latest login` (free Expo account), then `npx eas-cli@latest init` in this folder.
+2. `.env` is gitignored and is **not** uploaded to EAS, so add the two variables to EAS:
+   `npx eas-cli@latest env:create --environment development --name EXPO_PUBLIC_SUPABASE_URL --value <url> --visibility plaintext`
+   and the same for `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
+3. `npx eas-cli@latest build --profile development --platform android`, then install the APK on the phone.
+4. `npm run dev-client` and open the installed app. In Settings, tap "Send test notification".

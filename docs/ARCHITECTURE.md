@@ -33,3 +33,15 @@ All numbers on screen come from pure functions in `features/household/logic/` (`
 `totalsByType`, `filterEntries`, ...). Forms are validated by `validateEntryForm`, which converts typed pesos to
 integer centavos and a Manila date to a timestamp. Month grouping uses Manila time (`lib/dates.ts`), so entries
 near midnight at month end land in the right month. Permissions in the UI (`canEditEntry`) mirror the RLS policy.
+
+## Bills & reminders flow (Phase 3)
+
+- Pure logic in `features/bills/logic/`: `installments.ts` (split, schedule, progress), `occurrences.ts` (due dates, status),
+  `reminders.ts` (which notifications should exist), `validate-bill.ts`. Month-end/leap-year date math is in `lib/dates.ts`.
+- `lib/notifications.ts` is generic: it receives `ReminderSpec[]` and makes the device's scheduled notifications match them
+  exactly (cancel all, schedule each). It does not import any feature.
+- `rescheduleAllReminders()` = load bills + payments -> `planReminders` -> `syncReminders`. It runs when the logged-in app
+  starts and when it returns to the foreground (`<ReminderSync />` in the tabs layout), and after every bill or payment change
+  (`useBills`). Notifications are local, so they fire offline. Reminders are planned 60 days ahead and roll forward each time.
+- Marking a bill paid calls the `mark_bill_paid` RPC, which creates the payment and the household expense in one transaction
+  (no double entry). Undo removes both.

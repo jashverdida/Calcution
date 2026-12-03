@@ -47,6 +47,38 @@ centavos (`*_centavos`). Every data table is family-scoped with `family_id` and 
 
 Balance = sum(add) - sum(deduction) - sum(expense), computed in `features/household/logic/balance.ts`, never stored.
 
+## `bills` (0005)
+
+| Column                             | Type        | Notes                                                                             |
+| ---------------------------------- | ----------- | --------------------------------------------------------------------------------- |
+| id, family_id                      | uuid        |                                                                                   |
+| name                               | text        | not blank                                                                         |
+| kind                               | bill_kind   | fixed after creation                                                              |
+| amount_centavos                    | bigint      | > 0. Recurring: monthly amount. Installment: base monthly = floor(total / months) |
+| total_amount_centavos              | bigint null | installments only                                                                 |
+| due_day                            | smallint    | 1-31; clamped to the month's last day                                             |
+| start_date                         | date        | recurring: first month; installment: month of installment #1                      |
+| total_installments                 | int null    | installments only                                                                 |
+| remind_days_before                 | smallint    | 0-30, default 3                                                                   |
+| active                             | boolean     | inactive = no reminders                                                           |
+| created_at, updated_at, deleted_at | timestamptz |                                                                                   |
+
+Check constraint: recurring has no installment fields; installment has `total_installments > 0`, `total_amount_centavos > 0` and `amount_centavos = total / months`. The last installment is `total - base * (months - 1)` (computed in `logic/installments.ts`).
+
+## `bill_payments` (0005)
+
+| Column                             | Type                      | Notes                                          |
+| ---------------------------------- | ------------------------- | ---------------------------------------------- |
+| id, family_id, bill_id             | uuid                      |                                                |
+| period                             | text                      | `YYYY-MM`                                      |
+| amount_centavos                    | bigint                    | amount actually paid (may differ from planned) |
+| paid_at, paid_by                   | timestamptz, uuid         |                                                |
+| household_entry_id                 | uuid fk household_entries | the expense created with this payment          |
+| created_at, updated_at, deleted_at | timestamptz               |                                                |
+
+Unique index on `(bill_id, period)` where `deleted_at is null`: a period is paid once.
+`household_entries.source_bill_payment_id` now references `bill_payments(id)` (deferrable, initially deferred, because both rows are inserted in one transaction).
+
 ## Functions
 
 - `set_updated_at()`: trigger function.
@@ -56,9 +88,14 @@ Balance = sum(add) - sum(deduction) - sum(expense), computed in `features/househ
   `join_family(p_code, p_display_name)`, `rotate_invite_code()` (admin), `set_member_role(p_user_id, p_role)`
   (admin; refuses to remove the last admin).
 - `delete_household_entry(p_id)` (0004): soft delete; creator or admin only.
+- `mark_bill_paid(p_bill_id, p_period, p_amount_centavos, p_payment_id, p_entry_id)` (0005): atomically inserts the household expense (category `Bills`) and the payment; idempotent per bill+period; locks the bill row.
+- `unmark_bill_paid(p_payment_id)` (0005): soft-deletes the payment and its expense.
+- `delete_bill(p_id)` (0005): soft delete, admin only.
 
 ## RLS summary
 
 - `families`: members SELECT their own family. Admin may UPDATE only `name` and `store_shared_with_family` (column grants). No INSERT/DELETE (use RPCs).
 - `profiles`: members SELECT profiles in their family. A user may UPDATE only their own `display_name`. Roles change only via `set_member_role`.
 - `household_entries`: members SELECT their family's non-deleted rows. Any member INSERTs with their own `family_id` and `created_by`. UPDATE only by the creator or an admin, limited to type/amount/category/note/occurred_at (column grants). Delete via RPC only.
+- `bills`: members SELECT/INSERT/UPDATE within their family (kind and family_id are not updatable). Delete only through `delete_bill` (admin).
+- `bill_payments`: members SELECT only; writes only through `mark_bill_paid` / `unmark_bill_paid`.

@@ -14,6 +14,7 @@ import {
   validateRoleChange,
   type Role,
 } from '@/features/family';
+import { sendTestNotification } from '@/lib/notifications';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ListItem } from '@/components/ui/list-item';
@@ -154,6 +155,19 @@ export default function SettingsScreen() {
         </View>
       ) : null}
 
+      <Button
+        title="Send test notification"
+        variant="secondary"
+        onPress={async () => {
+          const ok = await sendTestNotification();
+          Alert.alert(
+            ok ? 'Sent' : 'Notifications are off',
+            ok
+              ? 'You should see a notification in a few seconds.'
+              : 'Allow notifications for this app in system settings.',
+          );
+        }}
+      />
       <Button title="Log out" onPress={() => void signOut()} />
     </ScrollView>
   );

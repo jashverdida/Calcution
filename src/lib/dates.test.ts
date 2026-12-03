@@ -1,4 +1,15 @@
-import { monthKey, monthRange, parseManilaDate, toManilaDateString } from './dates';
+import {
+  addDays,
+  addMonths,
+  daysBetween,
+  daysInMonth,
+  dueDateForPeriod,
+  manilaDateTime,
+  monthKey,
+  monthRange,
+  parseManilaDate,
+  toManilaDateString,
+} from './dates';
 
 describe('monthKey', () => {
   it('uses the Manila calendar, not UTC', () => {
@@ -40,5 +51,50 @@ describe('parseManilaDate', () => {
     expect(parseManilaDate('2026-02-30')).toBeNull();
     expect(parseManilaDate('2026-2-3')).toBeNull();
     expect(parseManilaDate('nope')).toBeNull();
+  });
+});
+
+describe('daysInMonth', () => {
+  it('handles leap years', () => {
+    expect(daysInMonth(2028, 2)).toBe(29);
+    expect(daysInMonth(2026, 2)).toBe(28);
+    expect(daysInMonth(2100, 2)).toBe(28);
+    expect(daysInMonth(2026, 4)).toBe(30);
+  });
+});
+
+describe('addMonths', () => {
+  it('crosses year boundaries both ways', () => {
+    expect(addMonths('2026-11', 3)).toBe('2027-02');
+    expect(addMonths('2026-01', -1)).toBe('2025-12');
+    expect(addMonths('2026-12', 0)).toBe('2026-12');
+    expect(addMonths('2026-12', 24)).toBe('2028-12');
+  });
+});
+
+describe('dueDateForPeriod', () => {
+  it('clamps month-end due days', () => {
+    expect(dueDateForPeriod(31, '2026-02')).toBe('2026-02-28');
+    expect(dueDateForPeriod(31, '2028-02')).toBe('2028-02-29');
+    expect(dueDateForPeriod(31, '2026-04')).toBe('2026-04-30');
+    expect(dueDateForPeriod(30, '2026-02')).toBe('2026-02-28');
+    expect(dueDateForPeriod(31, '2026-12')).toBe('2026-12-31');
+    expect(dueDateForPeriod(15, '2026-02')).toBe('2026-02-15');
+  });
+});
+
+describe('addDays / daysBetween', () => {
+  it('moves across month and year ends', () => {
+    expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+    expect(addDays('2026-12-30', 3)).toBe('2027-01-02');
+    expect(daysBetween('2026-12-01', '2026-12-04')).toBe(3);
+    expect(daysBetween('2026-12-04', '2026-12-01')).toBe(-3);
+  });
+});
+
+describe('manilaDateTime', () => {
+  it('converts Manila wall-clock time to an instant', () => {
+    expect(manilaDateTime('2026-12-15', 8, 0).toISOString()).toBe('2026-12-15T00:00:00.000Z');
+    expect(manilaDateTime('2026-12-15', 0, 30).toISOString()).toBe('2026-12-14T16:30:00.000Z');
   });
 });
