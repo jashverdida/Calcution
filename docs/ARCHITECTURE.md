@@ -45,3 +45,11 @@ near midnight at month end land in the right month. Permissions in the UI (`canE
   (`useBills`). Notifications are local, so they fire offline. Reminders are planned 60 days ahead and roll forward each time.
 - Marking a bill paid calls the `mark_bill_paid` RPC, which creates the payment and the household expense in one transaction
   (no double entry). Undo removes both.
+
+## Store flow (Phase 4)
+
+- Access: `useStoreAccess()` (from `logic/access.ts`) mirrors the RLS rules; every Store screen shows `PrivateStoreNotice` if the user cannot read, and hides write buttons when they can only read (shared mode).
+- Selling: `SellView` -> `useSales().sell()` -> `log_sale` RPC. One tap sells 1 piece (or the stepper quantity); an Undo bar calls `void_sale`. The server snapshots price and cost onto the sale and, for utang, creates the charge in the same transaction. Stock is updated by DB triggers.
+- Profit: `useProfit(kind, anchor)` loads only the period's sales and expenses; `summarize()` does the math with the saved per-sale price and cost.
+- Utang: balances come from `logic/credit.ts`; payments go through `record_credit_payment` (no overpay).
+- Periods use Manila time (`logic/periods.ts`, weeks Monday to Sunday).

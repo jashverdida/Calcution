@@ -155,3 +155,61 @@ export function manilaDateTime(date: string, hour: number, minute = 0): Date {
   if (!noon) throw new Error(`Invalid date: ${date}`);
   return new Date(noon.getTime() + (hour - 12) * HOUR_MS + minute * 60 * 1000);
 }
+
+/**
+ * Day of week of a `'YYYY-MM-DD'` date: 0 = Sunday ... 6 = Saturday.
+ *
+ * @example weekdayOf('2026-12-03') // 4 (Thursday)
+ */
+export function weekdayOf(date: string): number {
+  const parsed = parseManilaDate(date);
+  if (!parsed) throw new Error(`Invalid date: ${date}`);
+  return toManilaFields(parsed).getUTCDay();
+}
+
+/**
+ * The instants bounding one Manila calendar day.
+ *
+ * @param date - `'YYYY-MM-DD'`.
+ * @returns `start` (00:00 Manila, inclusive) and `end` (next 00:00, exclusive).
+ */
+export function dayRange(date: string): { start: Date; end: Date } {
+  const start = manilaDateTime(date, 0);
+  return { start, end: new Date(start.getTime() + 24 * HOUR_MS) };
+}
+
+/**
+ * The Monday on or before a date (weeks run Monday to Sunday).
+ *
+ * @example startOfWeek('2026-12-06') // '2026-11-30' (a Sunday belongs to the week starting Monday)
+ */
+export function startOfWeek(date: string): string {
+  const sinceMonday = (weekdayOf(date) + 6) % 7;
+  return addDays(date, -sinceMonday);
+}
+
+/**
+ * Turns the date typed in a form into the timestamp to store.
+ *
+ * Rules: `dateText` must be a real `YYYY-MM-DD` and not later than today (Manila). Today uses
+ * `now`; the same day as `keep` keeps `keep` (so editing a note does not move the time); any
+ * other day becomes noon Manila.
+ *
+ * @param dateText - Date typed by the user.
+ * @param now - Current time (injected for tests).
+ * @param keep - Existing timestamp when editing.
+ * @returns `{ date }` on success or `{ error }` with a message to show.
+ */
+export function resolveTimestamp(
+  dateText: string,
+  now: Date,
+  keep?: Date,
+): { date: Date; error?: undefined } | { date?: undefined; error: string } {
+  const text = dateText.trim();
+  const day = parseManilaDate(text);
+  if (!day) return { error: 'Use the format YYYY-MM-DD' };
+  const today = toManilaDateString(now);
+  if (text > today) return { error: 'Date cannot be in the future' };
+  if (keep && toManilaDateString(keep) === text) return { date: keep };
+  return { date: text === today ? now : day };
+}

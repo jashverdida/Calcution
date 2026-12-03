@@ -1,0 +1,83 @@
+/**
+ * Profit summary with a Day / Week / Month switch and previous/next arrows.
+ * @module features/store/components/profit-view
+ */
+import { useState } from 'react';
+import { ScrollView, Text, View } from 'react-native';
+import { Button } from '@/components/ui/button';
+import { Chip } from '@/components/ui/chip';
+import { formatPHP } from '@/lib/money';
+import { useProfit } from '../hooks/use-profit';
+import { useStoreAccess } from '../hooks/use-store-access';
+import { shiftAnchor, todayAnchor } from '../logic/periods';
+import type { PeriodKind } from '../types';
+import { PrivateStoreNotice } from './private-store-notice';
+
+const KINDS: { kind: PeriodKind; label: string }[] = [
+  { kind: 'day', label: 'Day' },
+  { kind: 'week', label: 'Week' },
+  { kind: 'month', label: 'Month' },
+];
+
+function Line({ label, centavos, bold }: { label: string; centavos: number; bold?: boolean }) {
+  return (
+    <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 }}>
+      <Text style={{ fontWeight: bold ? '800' : '400', fontSize: bold ? 18 : 16 }}>{label}</Text>
+      <Text
+        style={{
+          fontWeight: bold ? '800' : '600',
+          fontSize: bold ? 18 : 16,
+          color: bold && centavos < 0 ? '#b91c1c' : '#111827',
+        }}
+      >
+        {formatPHP(centavos)}
+      </Text>
+    </View>
+  );
+}
+
+/** Revenue, cost, gross profit, expenses and net profit for the chosen period. */
+export function ProfitView() {
+  const { canRead } = useStoreAccess();
+  const [kind, setKind] = useState<PeriodKind>('day');
+  const [anchor, setAnchor] = useState(() => todayAnchor(new Date()));
+  const { summary, label, loading, error } = useProfit(kind, anchor);
+  if (!canRead) return <PrivateStoreNotice />;
+  return (
+    <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {KINDS.map((k) => (
+          <Chip
+            key={k.kind}
+            label={k.label}
+            selected={kind === k.kind}
+            onPress={() => setKind(k.kind)}
+          />
+        ))}
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Button
+          title="‹"
+          variant="secondary"
+          onPress={() => setAnchor(shiftAnchor(kind, anchor, -1))}
+        />
+        <Text style={{ fontWeight: '700' }}>{label}</Text>
+        <Button
+          title="›"
+          variant="secondary"
+          onPress={() => setAnchor(shiftAnchor(kind, anchor, 1))}
+        />
+      </View>
+      {error ? <Text style={{ color: '#b91c1c' }}>{error}</Text> : null}
+      {loading ? <Text>Loading...</Text> : null}
+      <Line label="Sales (revenue)" centavos={summary.revenue} />
+      <Line label="Cost of goods" centavos={-summary.cost} />
+      <Line label="Gross profit" centavos={summary.grossProfit} bold />
+      <Line label="Store expenses" centavos={-summary.expenses} />
+      <Line label="Net profit" centavos={summary.netProfit} bold />
+      <Text style={{ color: '#6b7280' }}>
+        {summary.saleCount} sales · {summary.itemCount} pieces
+      </Text>
+    </ScrollView>
+  );
+}

@@ -8,6 +8,10 @@ import {
   monthKey,
   monthRange,
   parseManilaDate,
+  dayRange,
+  resolveTimestamp,
+  startOfWeek,
+  weekdayOf,
   toManilaDateString,
 } from './dates';
 
@@ -96,5 +100,36 @@ describe('manilaDateTime', () => {
   it('converts Manila wall-clock time to an instant', () => {
     expect(manilaDateTime('2026-12-15', 8, 0).toISOString()).toBe('2026-12-15T00:00:00.000Z');
     expect(manilaDateTime('2026-12-15', 0, 30).toISOString()).toBe('2026-12-14T16:30:00.000Z');
+  });
+});
+
+describe('weekdayOf / startOfWeek / dayRange', () => {
+  it('finds the Monday of the week, treating Sunday as the end of the week', () => {
+    expect(weekdayOf('2026-12-03')).toBe(4);
+    expect(startOfWeek('2026-12-03')).toBe('2026-11-30');
+    expect(startOfWeek('2026-11-30')).toBe('2026-11-30');
+    expect(startOfWeek('2026-12-06')).toBe('2026-11-30');
+    expect(startOfWeek('2026-12-07')).toBe('2026-12-07');
+  });
+  it('bounds a Manila day', () => {
+    const { start, end } = dayRange('2026-12-03');
+    expect(start.toISOString()).toBe('2026-12-02T16:00:00.000Z');
+    expect(end.toISOString()).toBe('2026-12-03T16:00:00.000Z');
+  });
+});
+
+describe('resolveTimestamp', () => {
+  const now = new Date('2026-12-03T06:00:00.000Z');
+  it('uses now for today, noon for past days and keeps the same-day timestamp', () => {
+    expect(resolveTimestamp('2026-12-03', now).date).toBe(now);
+    expect(resolveTimestamp('2026-12-01', now).date?.toISOString()).toBe(
+      '2026-12-01T04:00:00.000Z',
+    );
+    const keep = new Date('2026-12-01T09:00:00.000Z');
+    expect(resolveTimestamp('2026-12-01', now, keep).date).toBe(keep);
+  });
+  it('rejects future and invalid dates', () => {
+    expect(resolveTimestamp('2026-12-04', now).error).toMatch(/future/);
+    expect(resolveTimestamp('2026-02-30', now).error).toMatch(/YYYY-MM-DD/);
   });
 });

@@ -20,7 +20,21 @@
       "predictiveBackGestureEnabled": false,
       "package": "com.jash.familyledger"
     },
-    "plugins": ["expo-router", "expo-notifications"],
-    "scheme": "familyledger"
+    "plugins": [
+      "expo-router",
+      "expo-notifications"
+    ],
+    "scheme": "familyledger",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "519264b5-838d-46c5-a67f-ad1f473b0682"
+      }
+    },
+    "owner": "jashpogi"
   }
 }

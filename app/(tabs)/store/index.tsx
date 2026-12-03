@@ -1,9 +1,8 @@
-import { Text, View } from 'react-native';
+import { useRouter, type Href } from 'expo-router';
+import { SellView } from '@/features/store';
 
+/** Store home: sell products. */
 export default function StoreScreen() {
-  return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-      <Text>Store (placeholder)</Text>
-    </View>
-  );
+  const router = useRouter();
+  return <SellView onNavigate={(href) => router.push(href as Href)} />;
 }

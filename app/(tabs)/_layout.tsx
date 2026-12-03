@@ -18,7 +18,7 @@ export default function TabsLayout() {
       <ReminderSync />
       <Tabs>
         <Tabs.Screen name="index" options={{ href: null }} />
-        <Tabs.Screen name="store/index" options={{ title: 'Store' }} />
+        <Tabs.Screen name="store" options={{ title: 'Store', headerShown: false }} />
         <Tabs.Screen name="household" options={{ title: 'Household', headerShown: false }} />
         <Tabs.Screen name="bills" options={{ title: 'Bills', headerShown: false }} />
         <Tabs.Screen name="settings/index" options={{ title: 'Settings' }} />

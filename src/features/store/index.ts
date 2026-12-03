@@ -1,2 +1,22 @@
-// Public exports of the store feature. Other features import only from here.
-export {};
+/**
+ * Public API of the store feature. Other features and routes import only from here.
+ * @module features/store
+ */
+export { CustomerForm } from './components/customer-form';
+export { CustomerView } from './components/customer-view';
+export { ExpenseForm } from './components/expense-form';
+export { ExpensesView } from './components/expenses-view';
+export { HistoryView } from './components/history-view';
+export { ProductForm } from './components/product-form';
+export { ProductsView } from './components/products-view';
+export { ProfitView } from './components/profit-view';
+export { RestockForm } from './components/restock-form';
+export { SellView } from './components/sell-view';
+export { UtangView } from './components/utang-view';
+export { useProducts } from './hooks/use-products';
+export { useStoreAccess } from './hooks/use-store-access';
+export { useStoreExpenses } from './hooks/use-store-expenses';
+export { useUtang } from './hooks/use-utang';
+export { storeAccess } from './logic/access';
+export { summarize, summarizePeriod } from './logic/profit';
+export type { Product, Sale, StoreExpense } from './types';

@@ -2,7 +2,7 @@
  * Validates and parses the entry form into a typed {@link EntryInput}. Pure; no React.
  * @module features/household/logic/validate-entry
  */
-import { parseManilaDate, toManilaDateString } from '@/lib/dates';
+import { resolveTimestamp } from '@/lib/dates';
 import { pesosToCentavos } from '@/lib/money';
 import type { EntryInput, EntryType } from '../types';
 
@@ -59,23 +59,9 @@ export function validateEntryForm(
     errors.category = `Category must be ${MAX_CATEGORY_LENGTH} characters or fewer`;
   }
 
-  const day = parseManilaDate(values.dateText);
-  let occurredAt: Date | undefined;
-  if (!day) {
-    errors.date = 'Use the format YYYY-MM-DD';
-  } else if (values.dateText.trim() > toManilaDateString(now)) {
-    errors.date = 'Date cannot be in the future';
-  } else if (values.dateText.trim() === toManilaDateString(now)) {
-    occurredAt =
-      keepOccurredAt && toManilaDateString(keepOccurredAt) === values.dateText.trim()
-        ? keepOccurredAt
-        : now;
-  } else {
-    occurredAt =
-      keepOccurredAt && toManilaDateString(keepOccurredAt) === values.dateText.trim()
-        ? keepOccurredAt
-        : day;
-  }
+  const timestamp = resolveTimestamp(values.dateText, now, keepOccurredAt);
+  if (timestamp.error) errors.date = timestamp.error;
+  const occurredAt = timestamp.date;
 
   if (Object.keys(errors).length > 0 || amountCentavos === null || !occurredAt) {
     return { valid: false, errors };
