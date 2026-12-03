@@ -57,7 +57,21 @@ export default function SettingsScreen() {
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
       <Text style={{ fontSize: 20, fontWeight: '700' }}>{family.name}</Text>
-      <Text selectable>Invite code: {family.inviteCode}</Text>
+      <Text>Invite code</Text>
+      <Text
+        selectable
+        accessibilityLabel={`Invite code ${family.inviteCode.split('').join(' ')}`}
+        style={{
+          fontSize: 36,
+          fontWeight: '800',
+          letterSpacing: 6,
+          textAlign: 'center',
+          fontVariant: ['tabular-nums'],
+          paddingVertical: 12,
+        }}
+      >
+        {family.inviteCode}
+      </Text>
       <Button
         title={copied ? 'Copied!' : 'Copy invite code'}
         variant="secondary"
