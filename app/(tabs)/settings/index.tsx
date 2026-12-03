@@ -1,3 +1,5 @@
+import * as Clipboard from 'expo-clipboard';
+import { useState } from 'react';
 import { Alert, ScrollView, Switch, Text, View } from 'react-native';
 import { signOut } from '@/features/auth';
 import {
@@ -24,10 +26,18 @@ const ROLE_LABELS: Record<Role, string> = {
 export default function SettingsScreen() {
   const { profile, family, refresh } = useFamily();
   const { members, reload } = useFamilyMembers();
+  const [copied, setCopied] = useState(false);
   if (!profile || !family) return null;
 
   const isAdmin = canManageFamily(profile.role);
   const adminCount = members.filter((m) => m.role === 'admin').length;
+
+  /** Copies the invite code to the clipboard and briefly shows "Copied!". */
+  async function copyCode() {
+    await Clipboard.setStringAsync(family!.inviteCode);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
 
   async function attempt(action: () => Promise<unknown>) {
     try {
@@ -47,7 +57,12 @@ export default function SettingsScreen() {
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
       <Text style={{ fontSize: 20, fontWeight: '700' }}>{family.name}</Text>
-      <Text>Invite code: {family.inviteCode}</Text>
+      <Text selectable>Invite code: {family.inviteCode}</Text>
+      <Button
+        title={copied ? 'Copied!' : 'Copy invite code'}
+        variant="secondary"
+        onPress={copyCode}
+      />
       {isAdmin ? (
         <Button
           title="New invite code"
