@@ -3,13 +3,26 @@ import { SessionProvider, useSession } from '@/features/auth';
 import { billOpHandlers } from '@/features/bills';
 import { FamilyProvider } from '@/features/family';
 import { householdOpHandlers } from '@/features/household';
+import { storeOpHandlers } from '@/features/store';
 import { SyncProvider } from '@/lib/offline';
 
 /** All operation handlers, by type. Module-level so the sync engine is created only once. */
-const OP_HANDLERS = { ...householdOpHandlers, ...billOpHandlers };
+const OP_HANDLERS = { ...householdOpHandlers, ...billOpHandlers, ...storeOpHandlers };
 
 /** Server tables whose live changes (from other family members) refresh the screens. */
-const REALTIME_TABLES = ['families', 'profiles', 'household_entries', 'bills', 'bill_payments'];
+const REALTIME_TABLES = [
+  'families',
+  'profiles',
+  'household_entries',
+  'bills',
+  'bill_payments',
+  'products',
+  'customers',
+  'sales',
+  'restocks',
+  'store_expenses',
+  'credit_entries',
+];
 
 /** Starts offline sync and loads the family for whoever is logged in; both reset on logout. */
 function AppProviders({ children }: { children: React.ReactNode }) {

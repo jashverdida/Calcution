@@ -135,7 +135,7 @@ export async function listProducts(): Promise<Product[]> {
   return (rows ?? []).map(toProduct);
 }
 
-/** Creates a product (client-generated id). */
+/** Creates a product (client-generated id; retrying with the same id is harmless). */
 export async function createProduct(params: {
   id: string;
   familyId: string;
@@ -143,20 +143,29 @@ export async function createProduct(params: {
 }): Promise<void> {
   const { id, familyId, input } = params;
   checkOk(
-    await supabase.from('products').insert({
-      id,
-      family_id: familyId,
-      name: input.name,
-      unit_cost_centavos: input.unitCostCentavos,
-      unit_price_centavos: input.unitPriceCentavos,
-      stock_qty: input.stockQty,
-      low_stock_threshold: input.lowStockThreshold,
-    }),
+    await supabase.from('products').upsert(
+      {
+        id,
+        family_id: familyId,
+        name: input.name,
+        unit_cost_centavos: input.unitCostCentavos,
+        unit_price_centavos: input.unitPriceCentavos,
+        stock_qty: input.stockQty,
+        low_stock_threshold: input.lowStockThreshold,
+      },
+      { onConflict: 'id', ignoreDuplicates: true },
+    ),
   );
 }
 
-/** Updates a product. Past sales keep their saved price and cost. */
-export async function updateProduct(id: string, input: ProductInput): Promise<void> {
+/** The editable product fields. Stock is changed with {@link adjustStock}, not here. */
+export type ProductDetails = Pick<
+  ProductInput,
+  'name' | 'unitCostCentavos' | 'unitPriceCentavos' | 'lowStockThreshold'
+>;
+
+/** Updates a product's details. Past sales keep their saved price and cost. */
+export async function updateProduct(id: string, input: ProductDetails): Promise<void> {
   const data = check(
     await supabase
       .from('products')
@@ -164,13 +173,30 @@ export async function updateProduct(id: string, input: ProductInput): Promise<vo
         name: input.name,
         unit_cost_centavos: input.unitCostCentavos,
         unit_price_centavos: input.unitPriceCentavos,
-        stock_qty: input.stockQty,
         low_stock_threshold: input.lowStockThreshold,
       })
       .eq('id', id)
       .select('id'),
   );
   if (!data || data.length === 0) throw new Error('Could not update this product');
+}
+
+/**
+ * Changes stock by a +/- amount (a recount). Using a delta means an offline recount cannot erase
+ * sales recorded on another phone in the meantime. Idempotent on `id`.
+ */
+export async function adjustStock(params: {
+  id: string;
+  productId: string;
+  delta: number;
+}): Promise<void> {
+  checkOk(
+    await supabase.rpc('adjust_stock', {
+      p_id: params.id,
+      p_product_id: params.productId,
+      p_delta: params.delta,
+    }),
+  );
 }
 
 /** Archives a product (soft delete). Past sales are kept. */
@@ -205,6 +231,9 @@ export async function listSales(range?: { from: Date; to: Date }, limit = 2000):
  * @param params.qty - Whole pieces above 0.
  * @param params.customerId - Set for a credit (utang) sale.
  * @param params.creditId - Client-generated id for the charge; required with `customerId`.
+ * @param params.unitPriceCentavos - Price the seller saw (kept as the sale's price snapshot).
+ * @param params.unitCostCentavos - Cost the seller saw (kept as the sale's cost snapshot).
+ * @param params.soldAt - ISO time of the sale (may be earlier than now if recorded offline).
  */
 export async function logSale(params: {
   id: string;
@@ -212,6 +241,9 @@ export async function logSale(params: {
   qty: number;
   customerId?: string;
   creditId?: string;
+  unitPriceCentavos: number;
+  unitCostCentavos: number;
+  soldAt: string;
 }): Promise<void> {
   checkOk(
     await supabase.rpc('log_sale', {
@@ -220,6 +252,9 @@ export async function logSale(params: {
       p_qty: params.qty,
       p_customer_id: params.customerId ?? null,
       p_credit_id: params.creditId ?? null,
+      p_unit_price_centavos: params.unitPriceCentavos,
+      p_unit_cost_centavos: params.unitCostCentavos,
+      p_sold_at: params.soldAt,
     }),
   );
 }
@@ -255,6 +290,7 @@ export async function logRestock(params: {
   qty: number;
   unitCostCentavos: number;
   updateCost: boolean;
+  restockedAt: string;
 }): Promise<void> {
   checkOk(
     await supabase.rpc('log_restock', {
@@ -263,6 +299,7 @@ export async function logRestock(params: {
       p_qty: params.qty,
       p_unit_cost_centavos: params.unitCostCentavos,
       p_update_cost: params.updateCost,
+      p_restocked_at: params.restockedAt,
     }),
   );
 }
@@ -291,7 +328,7 @@ export async function listStoreExpenses(range?: { from: Date; to: Date }): Promi
   return (rows ?? []).map(toExpense);
 }
 
-/** Creates a store expense (client-generated id). */
+/** Creates a store expense (client-generated id; retrying with the same id is harmless). */
 export async function createStoreExpense(params: {
   id: string;
   familyId: string;
@@ -299,14 +336,17 @@ export async function createStoreExpense(params: {
 }): Promise<void> {
   const { id, familyId, input } = params;
   checkOk(
-    await supabase.from('store_expenses').insert({
-      id,
-      family_id: familyId,
-      amount_centavos: input.amountCentavos,
-      category: input.category,
-      note: input.note,
-      occurred_at: input.occurredAt.toISOString(),
-    }),
+    await supabase.from('store_expenses').upsert(
+      {
+        id,
+        family_id: familyId,
+        amount_centavos: input.amountCentavos,
+        category: input.category,
+        note: input.note,
+        occurred_at: input.occurredAt.toISOString(),
+      },
+      { onConflict: 'id', ignoreDuplicates: true },
+    ),
   );
 }
 
@@ -358,7 +398,7 @@ export async function listCreditEntries(): Promise<CreditEntry[]> {
   return (rows ?? []).map(toCredit);
 }
 
-/** Creates a customer (client-generated id). */
+/** Creates a customer (client-generated id; retrying with the same id is harmless). */
 export async function createCustomer(params: {
   id: string;
   familyId: string;
@@ -368,7 +408,10 @@ export async function createCustomer(params: {
   checkOk(
     await supabase
       .from('customers')
-      .insert({ id: params.id, family_id: params.familyId, name: params.name, note: params.note }),
+      .upsert(
+        { id: params.id, family_id: params.familyId, name: params.name, note: params.note },
+        { onConflict: 'id', ignoreDuplicates: true },
+      ),
   );
 }
 
@@ -382,12 +425,14 @@ export async function recordCreditPayment(params: {
   id: string;
   customerId: string;
   amountCentavos: number;
+  occurredAt: string;
 }): Promise<void> {
   checkOk(
     await supabase.rpc('record_credit_payment', {
       p_id: params.id,
       p_customer_id: params.customerId,
       p_amount_centavos: params.amountCentavos,
+      p_occurred_at: params.occurredAt,
     }),
   );
 }

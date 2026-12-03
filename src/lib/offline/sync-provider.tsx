@@ -25,8 +25,8 @@ import type { NewOp, Op, OpHandlers } from './types';
 
 /** How often to retry while changes are waiting. */
 const RETRY_MS = 20_000;
-/** How long a just-sent change keeps being shown while the fresh server data loads. */
-const SETTLE_MS = 2_500;
+/** Just-sent changes are remembered this long (memory only); see `settled` below. */
+const SETTLE_MS = 5 * 60_000;
 /** Wait this long after a Realtime event before reloading (lets bursts collapse). */
 const REALTIME_DEBOUNCE_MS = 400;
 
@@ -42,14 +42,24 @@ export interface SyncStatus {
   offline: boolean;
 }
 
+/** A change that was sent successfully, and when. */
+export interface SettledOp {
+  op: Op;
+  /** `Date.now()` when the server confirmed it. */
+  at: number;
+}
+
 /** Value of the sync context. */
 export interface SyncContextValue {
   /** The signed-in user's local store, or `null` when signed out. */
   store: UserStore | null;
-  /** Waiting changes plus ones just sent but not yet reflected in server data (oldest first). */
-  ops: readonly Op[];
-  /** Only the changes still waiting or failed (for the Sync screen). */
+  /** Changes still waiting or failed, oldest first. */
   queue: readonly Op[];
+  /**
+   * Changes just sent to the server, with the time (ms) each finished. A list that was fetched
+   * before `at` may not include them yet, so it still shows them (see `useOfflineResource`).
+   */
+  settled: readonly SettledOp[];
   status: SyncStatus;
   /** Adds a change to the outbox and starts sending it. */
   enqueue: (op: NewOp) => Promise<void>;
@@ -97,7 +107,7 @@ export function SyncProvider({ userId, handlers, realtimeTables, children }: Syn
   }, []);
 
   const [queue, setQueue] = useState<readonly Op[]>([]);
-  const [settled, setSettled] = useState<readonly Op[]>([]);
+  const [settled, setSettled] = useState<readonly SettledOp[]>([]);
   const [syncing, setSyncing] = useState(false);
   const [offline, setOffline] = useState(false);
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -105,7 +115,9 @@ export function SyncProvider({ userId, handlers, realtimeTables, children }: Syn
   const engine = useMemo(
     () =>
       outbox
-        ? new SyncEngine(outbox, handlers, { onSynced: (op) => setSettled((s) => [...s, op]) })
+        ? new SyncEngine(outbox, handlers, {
+            onSynced: (op) => setSettled((s) => [...s, { op, at: Date.now() }]),
+          })
         : null,
     [outbox, handlers],
   );
@@ -208,7 +220,6 @@ export function SyncProvider({ userId, handlers, realtimeTables, children }: Syn
     return () => void listeners.current.delete(listener);
   }, []);
 
-  const ops = useMemo(() => [...settled, ...queue], [settled, queue]);
   const status = useMemo<SyncStatus>(
     () => ({
       pending: queue.filter((o) => o.status === 'pending').length,
@@ -222,8 +233,8 @@ export function SyncProvider({ userId, handlers, realtimeTables, children }: Syn
   const value = useMemo<SyncContextValue>(
     () => ({
       store,
-      ops,
       queue,
+      settled,
       status,
       enqueue,
       syncNow,
@@ -232,7 +243,7 @@ export function SyncProvider({ userId, handlers, realtimeTables, children }: Syn
       clearAll,
       subscribe,
     }),
-    [store, ops, queue, status, enqueue, syncNow, retryFailed, discard, clearAll, subscribe],
+    [store, queue, settled, status, enqueue, syncNow, retryFailed, discard, clearAll, subscribe],
   );
   return <SyncContext.Provider value={value}>{children}</SyncContext.Provider>;
 }

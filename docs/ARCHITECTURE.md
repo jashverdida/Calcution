@@ -54,17 +54,24 @@ near midnight at month end land in the right month. Permissions in the UI (`canE
 - Utang: balances come from `logic/credit.ts`; payments go through `record_credit_payment` (no overpay).
 - Periods use Manila time (`logic/periods.ts`, weeks Monday to Sunday).
 
-## Offline support (Phase 5a: sync system, Household, Bills)
+## Offline support (Phase 5: sync system, Household, Bills, Store)
 
 The app works without a connection. The pieces (all in `src/lib/offline/`, shared infrastructure):
 
 - **Local copy.** `useOfflineResource` shows the last data saved on the phone (AsyncStorage, scoped per user through `UserStore`), refreshes from Supabase when it can, and saves the result. If a refresh fails it keeps showing the saved copy (`stale`). `FamilyProvider` also saves the profile and family, so the app opens offline and never mistakes "can't reach the server" for "no family" (`ConnectionProblem`).
 - **Outbox.** Writes do not call Supabase from the screen. A feature builds an operation (`features/<name>/ops.ts`) and `enqueue`s it; it is saved on the phone immediately. `enqueueOp` keeps the queue small (create+delete cancels unless something else refers to the record; update merges into create/update).
-- **Optimistic display.** Each feature has a pure overlay (`applyHouseholdOps`, `applyBillOps`) that lays waiting operations on top of the server data, so the screen is current at once. Overlays are idempotent: applying an operation the server already reflects changes nothing. Just-sent operations stay in the overlay for 2.5 s so there is no flicker while fresh data loads.
+- **Optimistic display.** Each feature has a pure overlay (`applyHouseholdOps`, `applyBillOps`) that lays waiting operations on top of the server data, so the screen is current at once. Overlays are idempotent: applying an operation the server already reflects changes nothing. Just-sent operations stay available (in memory, with the time the server confirmed them); `effectiveOps` applies one only if the list was fetched before that moment, so a change is never missing (flicker) and never counted twice (important for stock deltas).
 - **Sync engine.** `SyncEngine` sends pending operations oldest first. Network error: stop, keep order, retry later (on enqueue, app foreground, every 20 s while something waits). Server rejection: mark that operation `failed` and continue; the user reviews it in Settings > Sync (retry or discard). Handlers (`features/<name>/sync.ts`) are idempotent: client-generated ids, inserts ignore duplicates, RPCs return the existing row, deletes treat "not found" as done.
 - **Live updates.** Supabase Realtime (`postgres_changes`) tells the app when other family members change a table; subscribed resources reload.
 - **Cross-feature contract.** Marking a bill paid creates a household expense. The household overlay recognises the `bills.pay` / `bills.unpay` operation payloads (documented in `apply-ops.ts`) so the ledger shows the expense immediately.
 - **Reminders** are planned from the saved bills (`ReminderSync` uses `useBills`), so editing or paying a bill offline updates them, and they are never cancelled just because the data has not loaded.
 - **Logout** warns about unsynced changes, then wipes the saved copy and the queue.
 - **Online-only:** sign up/login, create/join family, roles, invite code, store-sharing toggle.
-- **Limits:** conflicting edits are last-write-wins; lists are refreshed in full (soft-deleted rows are hidden from the app, so incremental sync is not possible yet); a wrong device clock puts records on the wrong date; AsyncStorage on Android is capped near 6 MB (swap `KeyValueStore` for SQLite if it is ever needed). The Store is not offline yet (Phase 5b).
+- **Limits:** conflicting edits are last-write-wins; lists are refreshed in full (soft-deleted rows are hidden from the app, so incremental sync is not possible yet); a wrong device clock puts records on the wrong date; AsyncStorage on Android is capped near 6 MB (swap `KeyValueStore` for SQLite if it is ever needed).
+
+### Store offline (Phase 5b)
+
+- Every Store write is an operation (`features/store/ops.ts`) with a flat payload, so an edit merged into a not-yet-sent create only overrides the fields it carries (a product edit never wipes the pending create's starting stock).
+- A sale made offline carries the price and cost the seller saw and the time it happened; `log_sale` stores them as the sale's snapshot. The Sell screen, product stock, utang balances, history and the profit summary all update immediately through the overlays in `logic/apply-ops.ts`.
+- A recount of stock is sent as a +/- `adjust_stock` delta, never "set to N". Undoing a sale or utang payment that has not been sent cancels it completely; an undo of one that was already sent is queued as a void.
+- Profit data is cached per period (key `profit:<kind>:<label>`); periods you have not opened while online are not available offline.

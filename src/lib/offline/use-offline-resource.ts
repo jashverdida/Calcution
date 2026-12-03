@@ -4,6 +4,8 @@
  * @module lib/offline/use-offline-resource
  */
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { isNetworkError } from './errors';
+import { effectiveOps } from './overlay';
 import { useSync } from './sync-provider';
 import type { Op } from './types';
 
@@ -29,9 +31,9 @@ export interface OfflineResource<T> {
   loading: boolean;
   /** True once real data (cache or server) is available. */
   loaded: boolean;
-  /** Last error message while refreshing, if any (the cached data is still shown). */
+  /** Last non-connection error while refreshing, if any (saved data is still shown). */
   error: string | null;
-  /** True if the data comes from the saved copy because the server could not be reached. */
+  /** True if the last refresh failed, so the data may be older than the server's. */
   stale: boolean;
   /** Reloads from the server. */
   reload: () => Promise<void>;
@@ -40,22 +42,31 @@ export interface OfflineResource<T> {
 /** See the module description. */
 export function useOfflineResource<T>(options: OfflineResourceOptions<T>): OfflineResource<T> {
   const { key, tables, fetcher, initial, overlay } = options;
-  const { store, ops, subscribe } = useSync();
+  const { store, queue, settled, subscribe } = useSync();
   const [base, setBase] = useState<T | null>(null);
   const [settledOnce, setSettledOnce] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [stale, setStale] = useState(false);
+  /** When the last successful fetch started (ms). Changes confirmed after this are not in `base`. */
+  const [fetchedAt, setFetchedAt] = useState(0);
   const cacheKey = `cache:${key}`;
 
   const reload = useCallback(async () => {
+    const startedAt = Date.now();
     try {
       const fresh = await fetcher();
       setBase(fresh);
+      setFetchedAt(startedAt);
       setError(null);
       setStale(false);
-      await store?.setJson(cacheKey, fresh);
+      // A full or failing local disk must not break a screen that loaded fine.
+      await store?.setJson(cacheKey, fresh).catch(() => undefined);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to load');
+      if (isNetworkError(e)) {
+        setError(null); // offline is normal: keep showing the saved copy
+      } else {
+        setError(e instanceof Error ? e.message : 'Failed to load');
+      }
       setStale(true);
     } finally {
       setSettledOnce(true);
@@ -79,10 +90,13 @@ export function useOfflineResource<T>(options: OfflineResourceOptions<T>): Offli
 
   useEffect(() => subscribe(tables, () => void reload()), [subscribe, tables, reload]);
 
+  // Waiting changes always apply. Changes the server already confirmed apply only if the list was
+  // fetched before they finished (otherwise the fresh list already contains them).
   const data = useMemo(() => {
     if (base === null) return initial;
-    return overlay ? overlay(base, ops) : base;
-  }, [base, ops, overlay, initial]);
+    if (!overlay) return base;
+    return overlay(base, effectiveOps(queue, settled, fetchedAt));
+  }, [base, queue, settled, fetchedAt, overlay, initial]);
 
   return {
     data,

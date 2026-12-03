@@ -13,6 +13,8 @@ export { ProfitView } from './components/profit-view';
 export { RestockForm } from './components/restock-form';
 export { SellView } from './components/sell-view';
 export { UtangView } from './components/utang-view';
+export { STORE_OPS } from './ops';
+export { storeOpHandlers } from './sync';
 export { useProducts } from './hooks/use-products';
 export { useStoreAccess } from './hooks/use-store-access';
 export { useStoreExpenses } from './hooks/use-store-expenses';

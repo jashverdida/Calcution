@@ -1,66 +1,87 @@
 /**
- * Customers on credit and their payments.
+ * Customers on credit and their payments. Works offline: changes are queued and shown at once.
  * @module features/store/hooks/use-utang
  */
 import { useCallback } from 'react';
 import { useFamily } from '@/features/family';
 import { newId } from '@/lib/ids';
-import {
-  archiveCustomer,
-  createCustomer,
-  listCreditEntries,
-  listCustomers,
-  recordCreditPayment,
-  voidCreditPayment,
-} from '../api/store-api';
-import type { CreditEntry, Customer } from '../types';
-import { useLoader } from './use-loader';
+import { useOfflineResource, useSync } from '@/lib/offline';
+import { listCreditEntries, listCustomers } from '../api/store-api';
+import { applyUtangOps, type UtangData } from '../logic/apply-ops';
+import { archiveCustomerOp, createCustomerOp, createPaymentOp, voidPaymentOp } from '../ops';
 
-const NONE: { customers: Customer[]; entries: CreditEntry[] } = { customers: [], entries: [] };
+const NONE: UtangData = { customers: [], entries: [] };
+const TABLES = ['customers', 'credit_entries'] as const;
 
-async function loadAll() {
+async function loadAll(): Promise<UtangData> {
   const [customers, entries] = await Promise.all([listCustomers(), listCreditEntries()]);
   return { customers, entries };
 }
 
 /**
- * Loads customers and credit entries and exposes `addCustomer`, `removeCustomer`, `pay` and
- * `undoPayment`. Actions reload and throw on failure.
+ * @returns `customers` and `entries` (utang sales, payments; including unsynced ones), `loading`,
+ * `error`, `stale`, `reload()`, and `addCustomer`, `removeCustomer`, `pay`, `undoPayment`.
+ * Actions return once the change is saved on the phone.
  */
 export function useUtang() {
   const { profile } = useFamily();
-  const { data, loading, error, reload } = useLoader(loadAll, NONE);
+  const { enqueue } = useSync();
+  const { data, loading, error, stale, reload } = useOfflineResource({
+    key: 'utang',
+    tables: TABLES,
+    fetcher: loadAll,
+    initial: NONE,
+    overlay: applyUtangOps,
+  });
 
   const addCustomer = useCallback(
     async (name: string, note: string | null = null) => {
       if (!profile) throw new Error('Not signed in to a family');
       const id = newId();
-      await createCustomer({ id, familyId: profile.familyId, name, note });
-      await reload();
+      await enqueue(createCustomerOp({ id, familyId: profile.familyId, name, note }));
       return id;
     },
-    [profile, reload],
+    [profile, enqueue],
   );
+
   const removeCustomer = useCallback(
     async (id: string) => {
-      await archiveCustomer(id);
-      await reload();
+      const customer = data.customers.find((c) => c.id === id);
+      await enqueue(archiveCustomerOp(id, customer?.name ?? 'customer'));
     },
-    [reload],
+    [data.customers, enqueue],
   );
+
   const pay = useCallback(
     async (customerId: string, amountCentavos: number) => {
-      await recordCreditPayment({ id: newId(), customerId, amountCentavos });
-      await reload();
+      const customer = data.customers.find((c) => c.id === customerId);
+      await enqueue(
+        createPaymentOp({
+          id: newId(),
+          customerId,
+          customerName: customer?.name ?? 'customer',
+          amountCentavos,
+          occurredAt: new Date().toISOString(),
+        }),
+      );
     },
-    [reload],
+    [data.customers, enqueue],
   );
+
   const undoPayment = useCallback(
     async (entryId: string) => {
-      await voidCreditPayment(entryId);
-      await reload();
+      const entry = data.entries.find((e) => e.id === entryId);
+      if (!entry) throw new Error('Payment not found');
+      const customer = data.customers.find((c) => c.id === entry.customerId);
+      await enqueue(
+        voidPaymentOp({
+          id: entryId,
+          customerId: entry.customerId,
+          customerName: customer?.name ?? 'customer',
+        }),
+      );
     },
-    [reload],
+    [data, enqueue],
   );
 
   return {
@@ -68,6 +89,7 @@ export function useUtang() {
     entries: data.entries,
     loading,
     error,
+    stale,
     reload,
     addCustomer,
     removeCustomer,

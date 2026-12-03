@@ -17,25 +17,23 @@ import { PrivateStoreNotice } from './private-store-notice';
 export function HistoryView() {
   const { canRead, canWrite } = useStoreAccess();
   const { sales, loading, error, reload, undo } = useSales();
-  const { products, reload: reloadProducts } = useProducts();
+  const { products } = useProducts();
   const { customers } = useUtang();
   if (!canRead) return <PrivateStoreNotice />;
 
   const productName = new Map(products.map((p) => [p.id, p.name]));
   const customerName = new Map(customers.map((c) => [c.id, c.name]));
 
-  function confirmVoid(saleId: string) {
+  function confirmVoid(saleId: string, name: string) {
     Alert.alert('Void this sale?', 'Stock goes back, and any utang charge is removed.', [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Void',
         style: 'destructive',
         onPress: () =>
-          undo(saleId)
-            .then(reloadProducts)
-            .catch((e) =>
-              Alert.alert('Could not void', e instanceof Error ? e.message : 'Try again'),
-            ),
+          undo(saleId, name).catch((e) =>
+            Alert.alert('Could not void', e instanceof Error ? e.message : 'Try again'),
+          ),
       },
     ]);
   }
@@ -57,7 +55,11 @@ export function HistoryView() {
           }`}
           right={
             canWrite ? (
-              <Button title="Void" variant="secondary" onPress={() => confirmVoid(item.id)} />
+              <Button
+                title="Void"
+                variant="secondary"
+                onPress={() => confirmVoid(item.id, productName.get(item.productId) ?? 'item')}
+              />
             ) : undefined
           }
         />

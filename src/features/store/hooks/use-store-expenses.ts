@@ -1,49 +1,61 @@
 /**
- * Store expenses (rent, electricity, supplies...).
+ * Store expenses (rent, electricity, supplies...). Works offline: changes are queued.
  * @module features/store/hooks/use-store-expenses
  */
 import { useCallback } from 'react';
 import { useFamily } from '@/features/family';
 import { newId } from '@/lib/ids';
-import {
-  createStoreExpense,
-  deleteStoreExpense,
-  listStoreExpenses,
-  updateStoreExpense,
-} from '../api/store-api';
+import { formatPHP } from '@/lib/money';
+import { useOfflineResource, useSync } from '@/lib/offline';
+import { listStoreExpenses } from '../api/store-api';
+import { applyExpenseOps } from '../logic/apply-ops';
+import { createExpenseOp, deleteExpenseOp, updateExpenseOp } from '../ops';
 import type { StoreExpense, StoreExpenseInput } from '../types';
-import { useLoader } from './use-loader';
 
 const NONE: StoreExpense[] = [];
+const TABLES = ['store_expenses'] as const;
 const ALL = () => listStoreExpenses();
 
-/** Loads store expenses and exposes `add`, `edit` and `remove` (reload after each; throw on failure). */
+/**
+ * @returns `expenses` (newest first, including unsynced), `loading`, `error`, `stale`,
+ * `reload()`, and `add`, `edit`, `remove`. Actions return once the change is saved on the phone.
+ */
 export function useStoreExpenses() {
   const { profile } = useFamily();
-  const { data, loading, error, reload } = useLoader(ALL, NONE);
+  const { enqueue } = useSync();
+  const { data, loading, error, stale, reload } = useOfflineResource({
+    key: 'store_expenses',
+    tables: TABLES,
+    fetcher: ALL,
+    initial: NONE,
+    overlay: applyExpenseOps,
+  });
 
   const add = useCallback(
     async (input: StoreExpenseInput) => {
       if (!profile) throw new Error('Not signed in to a family');
-      await createStoreExpense({ id: newId(), familyId: profile.familyId, input });
-      await reload();
+      await enqueue(createExpenseOp({ id: newId(), familyId: profile.familyId, input }));
     },
-    [profile, reload],
+    [profile, enqueue],
   );
   const edit = useCallback(
     async (id: string, input: StoreExpenseInput) => {
-      await updateStoreExpense(id, input);
-      await reload();
+      await enqueue(updateExpenseOp(id, input));
     },
-    [reload],
+    [enqueue],
   );
   const remove = useCallback(
     async (id: string) => {
-      await deleteStoreExpense(id);
-      await reload();
+      const expense = data.find((e) => e.id === id);
+      await enqueue(
+        deleteExpenseOp(
+          id,
+          expense ? `${formatPHP(expense.amountCentavos)} (${expense.category})` : 'expense',
+        ),
+      );
     },
-    [reload],
+    [data, enqueue],
   );
 
-  return { expenses: data, loading, error, reload, add, edit, remove };
+  return { expenses: data, loading, error, stale, reload, add, edit, remove };
 }

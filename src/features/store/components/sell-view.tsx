@@ -36,7 +36,9 @@ export function SellView({ onNavigate }: SellViewProps) {
   const [qtyById, setQtyById] = useState<Record<string, number>>({});
   const [utangOn, setUtangOn] = useState(false);
   const [customerId, setCustomerId] = useState<string | null>(null);
-  const [last, setLast] = useState<{ saleId: string; text: string } | null>(null);
+  const [last, setLast] = useState<{ saleId: string; productName: string; text: string } | null>(
+    null,
+  );
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => () => void (timer.current && clearTimeout(timer.current)), []);
@@ -50,17 +52,17 @@ export function SellView({ onNavigate }: SellViewProps) {
       return;
     }
     try {
-      const saleId = await sell(product.id, qty, utangOn ? (customerId ?? undefined) : undefined);
+      const saleId = await sell(product, qty, utangOn ? (customerId ?? undefined) : undefined);
       setQtyById((q) => ({ ...q, [product.id]: 1 }));
       const total = formatPHP(qty * product.unitPriceCentavos);
       const warning = oversellWarning(product, qty);
       setLast({
         saleId,
+        productName: product.name,
         text: `Sold ${qty} × ${product.name} (${total})${utangOn ? ' on utang' : ''}${warning ? `\n${warning}` : ''}`,
       });
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => setLast(null), UNDO_MS);
-      await reload();
     } catch (e) {
       Alert.alert('Could not record the sale', e instanceof Error ? e.message : 'Try again');
     }
@@ -68,11 +70,10 @@ export function SellView({ onNavigate }: SellViewProps) {
 
   async function undoLast() {
     if (!last) return;
-    const { saleId } = last;
+    const { saleId, productName } = last;
     setLast(null);
     try {
-      await undo(saleId);
-      await reload();
+      await undo(saleId, productName);
     } catch (e) {
       Alert.alert('Could not undo', e instanceof Error ? e.message : 'Try again');
     }
