@@ -60,7 +60,6 @@ export default function HouseholdScreen() {
             filters={filters}
             onChange={setFilters}
             months={availableMonths(entries, new Date())}
-            members={members.map((m) => ({ id: m.id, name: m.displayName }))}
             categories={usedCategories(entries)}
           />
           {error ? <Text style={{ color: '#b91c1c' }}>{error}</Text> : null}

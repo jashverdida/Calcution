@@ -30,7 +30,7 @@ export default function SettingsScreen() {
   const { members, reload } = useFamilyMembers();
   const { session } = useSession();
   const [copied, setCopied] = useState(false);
-  const [nameDraft, setNameDraft] = useState<string | null>(null);
+  const [nameDraft, setNameDraft] = useState<string | null>(null); // null = not editing
   if (!profile || !family) return null;
 
   const isAdmin = canManageFamily(profile.role);
@@ -61,24 +61,38 @@ export default function SettingsScreen() {
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
       <Text style={{ fontWeight: '700' }}>Your profile</Text>
-      <Input
-        label="Your name"
-        value={nameDraft ?? profile.displayName}
-        onChangeText={setNameDraft}
-      />
+      {nameDraft === null ? (
+        <View
+          style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
+        >
+          <Text style={{ fontSize: 22, fontWeight: '700', flexShrink: 1 }}>
+            {profile.displayName}
+          </Text>
+          <Button
+            title="Edit"
+            variant="secondary"
+            onPress={() => setNameDraft(profile.displayName)}
+          />
+        </View>
+      ) : (
+        <View style={{ gap: 8 }}>
+          <Input label="Your name" value={nameDraft} onChangeText={setNameDraft} autoFocus />
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Button
+              title="Save"
+              onPress={() =>
+                attempt(async () => {
+                  await updateDisplayName(profile.id, nameDraft);
+                  setNameDraft(null);
+                })
+              }
+            />
+            <Button title="Cancel" variant="secondary" onPress={() => setNameDraft(null)} />
+          </View>
+        </View>
+      )}
       <Text>Email: {session?.user.email ?? ''}</Text>
       <Text>Role: {ROLE_LABELS[profile.role]}</Text>
-      {nameDraft !== null && nameDraft.trim() !== profile.displayName ? (
-        <Button
-          title="Save name"
-          onPress={() =>
-            attempt(async () => {
-              await updateDisplayName(profile.id, nameDraft);
-              setNameDraft(null);
-            })
-          }
-        />
-      ) : null}
 
       <Text style={{ fontSize: 20, fontWeight: '700', marginTop: 12 }}>{family.name}</Text>
       <Text>Invite code (tap to copy)</Text>

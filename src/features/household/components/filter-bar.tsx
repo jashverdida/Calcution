@@ -12,7 +12,8 @@ export interface FilterBarProps {
   onChange: (filters: EntryFilters) => void;
   /** Month keys (`YYYY-MM`) to offer, newest first. */
   months: string[];
-  members: { id: string; name: string }[];
+  /** When provided, a Member row is shown. The household screen omits it (entries show their owner). */
+  members?: { id: string; name: string }[];
   categories: string[];
 }
 
@@ -67,12 +68,14 @@ export function FilterBar({ filters, onChange, months, members, categories }: Fi
         value={filters.type}
         onSelect={(type) => onChange({ ...filters, type })}
       />
-      <Row
-        label="Member"
-        options={members.map((m) => ({ value: m.id, label: m.name }))}
-        value={filters.memberId}
-        onSelect={(memberId) => onChange({ ...filters, memberId })}
-      />
+      {members && members.length > 0 ? (
+        <Row
+          label="Member"
+          options={members.map((m) => ({ value: m.id, label: m.name }))}
+          value={filters.memberId}
+          onSelect={(memberId) => onChange({ ...filters, memberId })}
+        />
+      ) : null}
       <Row
         label="Category"
         options={categories.map((c) => ({ value: c, label: c }))}
