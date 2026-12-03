@@ -1,8 +1,45 @@
 # Schema
 
-Every table and column, kept current. The schema is defined in `supabase/migrations/` (starts in Phase 1).
+Every table and column, kept current. Source of truth: `supabase/migrations/`.
 
-All tables carry `id` (client-generated UUID), `family_id`, `created_at`, `updated_at`, `deleted_at`.
-Money columns are integer centavos (`*_centavos`).
+Conventions on every table: `id uuid` (client-generated allowed), `created_at`, `updated_at`
+(maintained by trigger `set_updated_at`), `deleted_at` (soft delete). Money columns are integer
+centavos (`*_centavos`). Every data table is family-scoped with `family_id` and protected by RLS.
 
-_No tables yet._
+## Enums
+
+- `user_role`: `admin`, `store_owner`, `member`
+
+## `families` (0001)
+
+| Column                             | Type        | Notes                                                            |
+| ---------------------------------- | ----------- | ---------------------------------------------------------------- |
+| id                                 | uuid pk     | default `gen_random_uuid()`                                      |
+| name                               | text        | not blank                                                        |
+| invite_code                        | text unique | 8 chars, no 0/O/1/I; default `generate_invite_code()`; rotatable |
+| store_shared_with_family           | boolean     | default `false`. Store privacy setting (read-only sharing)       |
+| created_at, updated_at, deleted_at | timestamptz |                                                                  |
+
+## `profiles` (0001)
+
+| Column                             | Type             | Notes                                                           |
+| ---------------------------------- | ---------------- | --------------------------------------------------------------- |
+| id                                 | uuid pk          | = `auth.users.id`                                               |
+| family_id                          | uuid fk families | required: a profile exists only after creating/joining a family |
+| display_name                       | text             | not blank                                                       |
+| role                               | user_role        | default `member`                                                |
+| created_at, updated_at, deleted_at | timestamptz      |                                                                 |
+
+## Functions
+
+- `set_updated_at()`: trigger function.
+- `generate_invite_code()`: random 8-char code.
+- `current_family_id()`, `current_user_role()` (0002): SECURITY DEFINER helpers used by RLS policies.
+- RPCs (0003, SECURITY DEFINER, authenticated only): `create_family(p_name, p_display_name)`,
+  `join_family(p_code, p_display_name)`, `rotate_invite_code()` (admin), `set_member_role(p_user_id, p_role)`
+  (admin; refuses to remove the last admin).
+
+## RLS summary
+
+- `families`: members SELECT their own family. Admin may UPDATE only `name` and `store_shared_with_family` (column grants). No INSERT/DELETE (use RPCs).
+- `profiles`: members SELECT profiles in their family. A user may UPDATE only their own `display_name`. Roles change only via `set_member_role`.
