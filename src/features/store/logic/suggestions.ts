@@ -3,45 +3,75 @@
  * @module features/store/logic/suggestions
  */
 
-/** Items the store always buys. Add new defaults here. */
+/** Items the store always buys, by group. Add new defaults here. */
 export const DEFAULT_SUGGESTIONS = [
-  'Marlboro',
-  'Marlboro Black',
-  'Winston',
-  'Mighty Puti',
-  'Mighty Pula',
+  {
+    title: 'Cigarettes',
+    names: ['Marlboro', 'Marlboro Black', 'Winston', 'Mighty Puti', 'Mighty Pula'],
+  },
+  {
+    title: 'Drinks',
+    names: [
+      'Water',
+      'Sting',
+      'C2',
+      'Cobra',
+      'Coke',
+      'Sprite',
+      'Royal',
+      'Mountain Dew',
+      'Gatorade',
+      'Zesto',
+    ],
+  },
 ] as const;
 
-/** How many suggestions are shown at once. */
-const LIMIT = 10;
+/** How many of the owner's own names are offered at once. */
+const OTHERS_LIMIT = 15;
 
 const key = (name: string) => name.trim().toLowerCase();
 
+/** One row of suggestions. */
+export interface SuggestionGroup {
+  title: string;
+  names: string[];
+}
+
 /**
- * Names to offer: the defaults, then items typed before, then store products; without repeats or
- * items already on the list, narrowed to what is being typed.
+ * Names to offer, grouped: the built-in groups, then "Others" (items typed before and store
+ * products). No repeats, nothing already on the list, narrowed to what is being typed. Empty
+ * groups are left out.
  *
  * @param sources - Remembered names, product names, names on the lista and the typed text.
- * @returns At most 10 names.
  * @example
- * itemSuggestions({ remembered: [], products: [], onList: [], typed: 'black' }) // ['Marlboro Black']
+ * itemSuggestions({ remembered: [], products: [], onList: [], typed: 'sting' })
+ * // [{ title: 'Drinks', names: ['Sting'] }]
  */
 export function itemSuggestions(sources: {
   remembered: readonly string[];
   products: readonly string[];
   onList: readonly string[];
   typed?: string;
-}): string[] {
+}): SuggestionGroup[] {
   const skip = new Set(sources.onList.map(key));
   const typed = key(sources.typed ?? '');
-  const result: string[] = [];
-  for (const name of [...DEFAULT_SUGGESTIONS, ...sources.remembered, ...sources.products]) {
-    const id = key(name);
-    if (!id || skip.has(id) || !id.includes(typed)) continue;
-    skip.add(id);
-    result.push(name.trim());
-  }
-  return result.slice(0, LIMIT);
+  const take = (names: readonly string[]) => {
+    const result: string[] = [];
+    for (const name of names) {
+      const id = key(name);
+      if (!id || skip.has(id) || !id.includes(typed)) continue;
+      skip.add(id);
+      result.push(name.trim());
+    }
+    return result;
+  };
+  const groups: SuggestionGroup[] = DEFAULT_SUGGESTIONS.map((g) => ({
+    title: g.title,
+    names: take(g.names),
+  }));
+  const others = take([...sources.remembered, ...sources.products]).slice(0, OTHERS_LIMIT);
+  groups.push({ title: 'Others', names: others });
+  return groups.filter((g) => g.names.length > 0);
 }
 
 /**

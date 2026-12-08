@@ -14,7 +14,7 @@ import { useStoreAccess } from '../hooks/use-store-access';
 import { listaTotals, restockableItems, sortForShopping } from '../logic/lista';
 import { itemSuggestions } from '../logic/suggestions';
 import { ListaRow } from './lista-row';
-import { Chip } from '@/components/ui/chip';
+import { SuggestionChips } from './suggestion-chips';
 import { PrivateStoreNotice } from './private-store-notice';
 import { EmptyState, Hero } from '@/components/ui/card';
 import { colors } from '@/theme';
@@ -143,16 +143,15 @@ export function ListaView({ onNavigate }: ListaViewProps) {
                 returnKeyType="done"
                 submitBehavior="submit"
               />
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-                {itemSuggestions({
+              <SuggestionChips
+                groups={itemSuggestions({
                   remembered,
                   products: products.map((p) => p.name),
                   onList: items.map((i) => i.name),
                   typed: newName,
-                }).map((name) => (
-                  <Chip key={name} label={`+ ${name}`} onPress={() => quickAdd(name)} />
-                ))}
-              </View>
+                })}
+                onPick={quickAdd}
+              />
               <Button
                 title="Pick from products"
                 variant="secondary"

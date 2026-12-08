@@ -235,4 +235,7 @@ export const TRANSLATIONS: Readonly<Record<string, readonly [string, string]>> =
     'Sirado ang pahinumdom. Ablihi aron mapahibalo ka sa wala pa ang bayranan.',
     'Nakasara ang paalala. Buksan para maabisuhan bago ang bayaran.',
   ],
+  Cigarettes: ['Sigarilyo', 'Sigarilyo'],
+  Drinks: ['Ilimnon', 'Inumin'],
+  Others: ['Uban pa', 'Iba pa'],
 };

@@ -3,7 +3,7 @@
 Change log for Calcution, newest first. Details of each decision are in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## 2026-12-08
-- One-tap item suggestions on the lista.
+- One-tap item suggestions on the lista, grouped into cigarettes, drinks and others.
 - Transactions archive in the Store; new Alerts tab for due bills and reminders.
 - Easier lista (type to add, +/- quantity, ticked items move down), clearer calculator; fixed screen jumping and lost quick taps.
 - Language option in Settings: English, Bisaya, Tagalog.
