@@ -1,6 +1,6 @@
 /**
- * The grocery list screen: totals and budget on top, type to add, tap an item to tick it into the
- * cart. Ticked items move to the bottom.
+ * The grocery list screen: totals and budget on top, add from the picker, tap an item to tick it into the
+ * cart. Items keep their place when ticked.
  * @module features/store/components/lista-view
  */
 import { useState } from 'react';
@@ -11,10 +11,8 @@ import { formatPHP, pesosToCentavos } from '@/lib/money';
 import { useLista } from '../hooks/use-lista';
 import { useProducts } from '../hooks/use-products';
 import { useStoreAccess } from '../hooks/use-store-access';
-import { listaTotals, restockableItems, sortForShopping } from '../logic/lista';
-import { itemSuggestions } from '../logic/suggestions';
+import { listaTotals, restockableItems } from '../logic/lista';
 import { ListaRow } from './lista-row';
-import { SuggestionChips } from './suggestion-chips';
 import { PrivateStoreNotice } from './private-store-notice';
 import { EmptyState, Hero } from '@/components/ui/card';
 import { colors } from '@/theme';
@@ -40,36 +38,18 @@ export function ListaView({ onNavigate }: ListaViewProps) {
     reload,
     budgetCentavos,
     setBudget,
-    remembered,
-    addItem,
     saveItem,
     removeItem,
     restockChecked,
   } = useLista();
   const { products } = useProducts();
   const [budgetText, setBudgetText] = useState<string | null>(null);
-  const [newName, setNewName] = useState('');
 
   if (!canRead) return <PrivateStoreNotice />;
 
   const totals = listaTotals(items, budgetCentavos);
   const restockable = restockableItems(items, new Set(products.map((p) => p.id)));
   const checked = items.filter((i) => i.checked);
-
-  /** Adds what was typed as 1 piece with no price; details can be filled in later. */
-  function quickAdd(text = newName) {
-    const name = text.trim();
-    if (!name) return;
-    setNewName('');
-    // A store product with the same name is linked, with its cost as the estimate.
-    const product = products.find((p) => p.name.toLowerCase() === name.toLowerCase());
-    void addItem({
-      name,
-      qty: 1,
-      unitPriceCentavos: product?.unitCostCentavos ?? 0,
-      productId: product?.id ?? null,
-    }).catch(fail);
-  }
 
   function confirmRestock() {
     Alert.alert(
@@ -95,7 +75,7 @@ export function ListaView({ onNavigate }: ListaViewProps) {
 
   return (
     <FlatList
-      data={sortForShopping(items)}
+      data={items}
       keyExtractor={(i) => i.id}
       refreshing={loading}
       onRefresh={reload}
@@ -132,32 +112,7 @@ export function ListaView({ onNavigate }: ListaViewProps) {
             keyboardType="decimal-pad"
           />
           {canWrite ? (
-            <>
-              <Input
-                label="Add item"
-                icon="add-circle-outline"
-                placeholder={t('Type a name, then press enter')}
-                value={newName}
-                onChangeText={setNewName}
-                onSubmitEditing={() => quickAdd()}
-                returnKeyType="done"
-                submitBehavior="submit"
-              />
-              <SuggestionChips
-                groups={itemSuggestions({
-                  remembered,
-                  products: products.map((p) => p.name),
-                  onList: items.map((i) => i.name),
-                  typed: newName,
-                })}
-                onPick={quickAdd}
-              />
-              <Button
-                title="Pick from products"
-                variant="secondary"
-                onPress={() => onNavigate('/store/lista/new')}
-              />
-            </>
+            <Button title="Add item" onPress={() => onNavigate('/store/lista/new')} />
           ) : null}
           {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
         </View>

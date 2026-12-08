@@ -90,13 +90,3 @@ export function validateListaForm(form: {
     value: { name, qty, unitPriceCentavos: price, productId: form.productId },
   };
 }
-
-/**
- * Shopping order: what is still to buy first, then what is in the cart. Keeps the added order
- * within each group.
- *
- * @param items - The lista.
- */
-export function sortForShopping<T extends Pick<ShoppingItem, 'checked'>>(items: readonly T[]): T[] {
-  return [...items].sort((a, b) => Number(a.checked) - Number(b.checked));
-}

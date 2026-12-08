@@ -1,5 +1,5 @@
 /**
- * Profit summary with a Day / Week / Month switch and previous/next arrows.
+ * Profit summary with a Day / Week / Month switch and a calendar to pick the period.
  * @module features/store/components/profit-view
  */
 import { useState } from 'react';
@@ -9,8 +9,9 @@ import { Chip } from '@/components/ui/chip';
 import { formatPHP } from '@/lib/money';
 import { useProfit } from '../hooks/use-profit';
 import { useStoreAccess } from '../hooks/use-store-access';
-import { shiftAnchor, todayAnchor } from '../logic/periods';
+import { todayAnchor } from '../logic/periods';
 import type { PeriodKind } from '../types';
+import { PeriodCalendar } from './period-calendar';
 import { PrivateStoreNotice } from './private-store-notice';
 import { Card, Hero } from '@/components/ui/card';
 import { colors } from '@/theme';
@@ -46,6 +47,7 @@ export function ProfitView() {
   const { canRead } = useStoreAccess();
   const [kind, setKind] = useState<PeriodKind>('day');
   const [anchor, setAnchor] = useState(() => todayAnchor(new Date()));
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const { summary, label, loading, error } = useProfit(kind, anchor);
   if (!canRead) return <PrivateStoreNotice />;
   return (
@@ -60,19 +62,23 @@ export function ProfitView() {
           />
         ))}
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Button
-          title="‹"
-          variant="secondary"
-          onPress={() => setAnchor(shiftAnchor(kind, anchor, -1))}
+      <Button
+        title={`📅  ${label}`}
+        variant="secondary"
+        onPress={() => setCalendarOpen((open) => !open)}
+      />
+      {calendarOpen ? (
+        <PeriodCalendar
+          key={kind}
+          kind={kind}
+          anchor={anchor}
+          today={todayAnchor(new Date())}
+          onSelect={(date) => {
+            setAnchor(date);
+            setCalendarOpen(false);
+          }}
         />
-        <Text style={{ fontWeight: '700' }}>{t(label)}</Text>
-        <Button
-          title="›"
-          variant="secondary"
-          onPress={() => setAnchor(shiftAnchor(kind, anchor, 1))}
-        />
-      </View>
+      ) : null}
       {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
       {loading ? <Text>Loading...</Text> : null}
       <Hero label="Net profit" value={formatPHP(summary.netProfit)} />

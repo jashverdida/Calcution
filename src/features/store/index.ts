@@ -6,6 +6,7 @@ export { CustomerForm } from './components/customer-form';
 export { CustomerView } from './components/customer-view';
 export { ExpenseForm } from './components/expense-form';
 export { ExpensesView } from './components/expenses-view';
+export { AddItemsView } from './components/add-items-view';
 export { Calculator } from './components/calculator';
 export { TransactionsView } from './components/transactions-view';
 export { ListaForm } from './components/lista-form';

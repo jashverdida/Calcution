@@ -1,18 +1,15 @@
-import { itemSuggestions, rememberName } from './suggestions';
+import { MY_ITEMS, rememberName, searchItems } from './suggestions';
 
-describe('itemSuggestions', () => {
-  const base = { remembered: ['Yelo'], products: ['winston', 'Bread'], onList: [] as string[] };
-
-  it('groups built-ins and the owner’s own names without repeats', () => {
-    const groups = itemSuggestions(base);
-    expect(groups.map((g) => g.title)).toEqual(['Cigarettes', 'Drinks', 'Others']);
-    expect(groups[1].names).toEqual(expect.arrayContaining(['Water', 'Sting', 'C2']));
-    expect(groups[2].names).toEqual(['Yelo', 'Bread']);
+describe('searchItems', () => {
+  it('shows the chosen category', () => {
+    expect(searchItems({ query: '', category: 'Snacks', own: [] })).toContain('Piattos');
+    expect(searchItems({ query: '', category: MY_ITEMS, own: ['Yelo', 'yelo'] })).toEqual(['Yelo']);
   });
 
-  it('hides what is already listed, follows the typed text and drops empty groups', () => {
-    expect(itemSuggestions({ ...base, onList: ['MARLBORO'], typed: 'marl' })).toEqual([
-      { title: 'Cigarettes', names: ['Marlboro Black'] },
+  it('searches every group when typing', () => {
+    expect(searchItems({ query: 'MARL', category: 'Drinks', own: ['marlboro'] })).toEqual([
+      'marlboro',
+      'Marlboro Black',
     ]);
   });
 

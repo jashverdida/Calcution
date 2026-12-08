@@ -25,5 +25,7 @@ export function effectiveOps(
   fetchedAt: number,
 ): Op[] {
   const recent = settled.filter((s) => s.at >= fetchedAt).map((s) => s.op);
-  return [...recent, ...queue];
+  // For a moment an operation can be both confirmed and still queued; apply it only once.
+  const confirmed = new Set(settled.map((s) => s.op.id));
+  return [...recent, ...queue.filter((o) => !confirmed.has(o.id))];
 }

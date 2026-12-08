@@ -1,3 +1,4 @@
+import { effectiveOps } from './overlay';
 import { isNetworkError, isNotFoundError, ignoreNotFound } from './errors';
 import { Outbox, enqueueOp } from './outbox';
 import { createMemoryStore, createUserStore } from './storage';
@@ -254,5 +255,32 @@ describe('changes made while one is being sent', () => {
     await outbox.enqueue(change(false));
     await outbox.remove('x1');
     expect(outbox.list().map((o) => o.payload.checked)).toEqual([false]);
+  });
+});
+
+describe('a change that is confirmed but not yet removed', () => {
+  it('is applied exactly once, and is reported before it leaves the queue', async () => {
+    let n = 0;
+    const outbox = new Outbox(createUserStore(createMemoryStore(), 'u'), () => `y${(n += 1)}`);
+    await outbox.enqueue({
+      type: 'tick',
+      entity: { type: 'item', id: 'i' },
+      action: 'update',
+      refs: [],
+      payload: {},
+      label: 'tick',
+    });
+    let seen: string[] = [];
+    const engine = new SyncEngine(
+      outbox,
+      { tick: async () => undefined },
+      {
+        onSynced: (op) => {
+          seen = effectiveOps(outbox.list(), [{ op, at: 1 }], 0).map((o) => o.id);
+        },
+      },
+    );
+    await engine.run();
+    expect(seen).toEqual(['y1']);
   });
 });

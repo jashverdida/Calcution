@@ -68,8 +68,10 @@ export class SyncEngine {
       try {
         this.outbox.sendingId = op.id;
         await handler(op.payload, op);
-        await this.outbox.remove(op.id);
+        // Report first: removing first would leave one render where the change is neither waiting
+        // nor confirmed, and the screen would flip back to the old value for a moment.
         this.callbacks.onSynced?.(op);
+        await this.outbox.remove(op.id);
         result.synced += 1;
       } catch (error) {
         if (isNetworkError(error)) {

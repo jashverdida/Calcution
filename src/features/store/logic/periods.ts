@@ -70,3 +70,20 @@ export function inPeriod(timestamp: string, range: Pick<PeriodRange, 'start' | '
   const t = new Date(timestamp).getTime();
   return t >= range.start.getTime() && t < range.end.getTime();
 }
+
+/**
+ * The weeks (Monday first) that make up a calendar month, including the neighbouring days that
+ * fill the first and last week.
+ *
+ * @param month - `YYYY-MM`.
+ * @example monthGrid('2026-12')[0][0] // '2026-11-30'
+ */
+export function monthGrid(month: string): string[][] {
+  const weeks: string[][] = [];
+  let day = startOfWeek(`${month}-01`);
+  do {
+    weeks.push(Array.from({ length: 7 }, (_, i) => addDays(day, i)));
+    day = addDays(day, 7);
+  } while (day.slice(0, 7) === month);
+  return weeks;
+}

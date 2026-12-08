@@ -3,7 +3,7 @@ import { createListaOp, deleteListaOp, updateListaOp } from '../ops';
 import type { ShoppingItem } from '../types';
 import { applyListaOps } from './apply-ops';
 import { change, equals, evaluate, pressKey } from './calculator';
-import { listaTotals, restockableItems, sortForShopping, validateListaForm } from './lista';
+import { listaTotals, restockableItems, validateListaForm } from './lista';
 
 const item = (over: Partial<ShoppingItem> = {}): ShoppingItem => ({
   id: 'i1',
@@ -99,12 +99,7 @@ describe('calculator', () => {
   });
 });
 
-describe('shopping order and equals', () => {
-  it('puts ticked items last', () => {
-    const items = [item({ id: 'a', checked: true }), item({ id: 'b' }), item({ id: 'c' })];
-    expect(sortForShopping(items).map((i) => i.id)).toEqual(['b', 'c', 'a']);
-  });
-
+describe('equals', () => {
   it('turns the result into the new expression', () => {
     expect(equals('2+3×1.50')).toBe('6.50');
     expect(equals('2×3')).toBe('6');

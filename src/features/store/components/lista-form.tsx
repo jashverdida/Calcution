@@ -9,8 +9,6 @@ import { Button } from '@/components/ui/button';
 import { Chip } from '@/components/ui/chip';
 import { Input } from '@/components/ui/input';
 import { validateListaForm, type ListaFormResult } from '../logic/lista';
-import { itemSuggestions } from '../logic/suggestions';
-import { SuggestionChips } from './suggestion-chips';
 import type { Product, ShoppingItem, ShoppingItemInput } from '../types';
 import { colors } from '@/theme';
 import { useT } from '@/lib/i18n';
@@ -80,18 +78,6 @@ export function ListaForm({ products, initial, submitLabel, onSubmit }: ListaFor
           </View>
         </>
       ) : null}
-      <SuggestionChips
-        groups={itemSuggestions({
-          remembered: [],
-          products: [],
-          onList: products.map((p) => p.name),
-        })}
-        selected={name}
-        onPick={(suggestion) => {
-          setProductId(null);
-          setName(suggestion);
-        }}
-      />
       <Input label="Item" value={name} onChangeText={setName} error={errors.name} />
       <Input
         label="Quantity (pieces)"

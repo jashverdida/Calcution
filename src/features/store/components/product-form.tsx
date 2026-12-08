@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { ScrollView, Text } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { ItemPicker } from './item-picker';
 import { validateProductForm, type ProductFormValues } from '../logic/validate-store';
 import type { Product, ProductInput } from '../types';
 import { colors } from '@/theme';
@@ -33,6 +34,7 @@ export function ProductForm({ initial, submitLabel, onSubmit }: ProductFormProps
   const [errors, setErrors] = useState<ReturnType<typeof validateProductForm>['errors']>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [picking, setPicking] = useState(!initial);
 
   function set<K extends keyof ProductFormValues>(key: K, value: string) {
     setValues((v) => ({ ...v, [key]: value }));
@@ -58,6 +60,18 @@ export function ProductForm({ initial, submitLabel, onSubmit }: ProductFormProps
       contentContainerStyle={{ padding: 16, gap: 12 }}
       keyboardShouldPersistTaps="handled"
     >
+      {initial ? null : picking ? (
+        <ItemPicker
+          own={[]}
+          taken={new Set()}
+          onPick={(name) => {
+            set('name', name);
+            setPicking(false);
+          }}
+        />
+      ) : (
+        <Button title="Search the item list" variant="secondary" onPress={() => setPicking(true)} />
+      )}
       <Input
         label="Product name"
         value={values.name}
