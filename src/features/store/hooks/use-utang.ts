@@ -8,7 +8,14 @@ import { newId } from '@/lib/ids';
 import { useOfflineResource, useSync } from '@/lib/offline';
 import { listCreditEntries, listCustomers } from '../api/store-api';
 import { applyUtangOps, type UtangData } from '../logic/apply-ops';
-import { archiveCustomerOp, createCustomerOp, createPaymentOp, voidPaymentOp } from '../ops';
+import {
+  archiveCustomerOp,
+  createChargeOp,
+  createCustomerOp,
+  createPaymentOp,
+  voidChargeOp,
+  voidPaymentOp,
+} from '../ops';
 
 const NONE: UtangData = { customers: [], entries: [] };
 const TABLES = ['customers', 'credit_entries'] as const;
@@ -20,7 +27,8 @@ async function loadAll(): Promise<UtangData> {
 
 /**
  * @returns `customers` and `entries` (utang sales, payments; including unsynced ones), `loading`,
- * `error`, `stale`, `reload()`, and `addCustomer`, `removeCustomer`, `pay`, `undoPayment`.
+ * `error`, `stale`, `reload()`, and `addCustomer`, `removeCustomer`, `addCharge`, `undoCharge`,
+ * `pay`, `undoPayment`.
  * Actions return once the change is saved on the phone.
  */
 export function useUtang() {
@@ -68,6 +76,38 @@ export function useUtang() {
     [data.customers, enqueue],
   );
 
+  const addCharge = useCallback(
+    async (customerId: string, amountCentavos: number, name?: string) => {
+      const customerName = name ?? data.customers.find((c) => c.id === customerId)?.name;
+      await enqueue(
+        createChargeOp({
+          id: newId(),
+          customerId,
+          customerName: customerName ?? 'customer',
+          amountCentavos,
+          occurredAt: new Date().toISOString(),
+        }),
+      );
+    },
+    [data.customers, enqueue],
+  );
+
+  const undoCharge = useCallback(
+    async (entryId: string) => {
+      const entry = data.entries.find((e) => e.id === entryId);
+      if (!entry) throw new Error('Utang not found');
+      const customer = data.customers.find((c) => c.id === entry.customerId);
+      await enqueue(
+        voidChargeOp({
+          id: entryId,
+          customerId: entry.customerId,
+          customerName: customer?.name ?? 'customer',
+        }),
+      );
+    },
+    [data, enqueue],
+  );
+
   const undoPayment = useCallback(
     async (entryId: string) => {
       const entry = data.entries.find((e) => e.id === entryId);
@@ -93,6 +133,8 @@ export function useUtang() {
     reload,
     addCustomer,
     removeCustomer,
+    addCharge,
+    undoCharge,
     pay,
     undoPayment,
   };

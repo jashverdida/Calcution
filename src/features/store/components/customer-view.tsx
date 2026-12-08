@@ -1,17 +1,18 @@
 /**
- * One customer's utang: balance, history, and recording a payment (partial allowed).
+ * One customer's utang: balance, adding an amount, recording a payment (partial allowed), history.
  * @module features/store/components/customer-view
  */
 import { useState } from 'react';
 import { Alert, ScrollView, Text, View } from 'react-native';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { ListItem } from '@/components/ui/list-item';
 import { toManilaDateString } from '@/lib/dates';
 import { formatPHP, pesosToCentavos } from '@/lib/money';
 import { useStoreAccess } from '../hooks/use-store-access';
 import { useUtang } from '../hooks/use-utang';
-import { customerBalance, validatePayment } from '../logic/credit';
+import { canRemoveCharge, customerBalance, validatePayment } from '../logic/credit';
 import { PrivateStoreNotice } from './private-store-notice';
 import { colors } from '@/theme';
 import { useT } from '@/lib/i18n';
@@ -27,8 +28,11 @@ export interface CustomerViewProps {
 export function CustomerView({ customerId, onDeleted }: CustomerViewProps) {
   const t = useT();
   const { canRead, canWrite } = useStoreAccess();
-  const { customers, entries, loading, pay, undoPayment, removeCustomer } = useUtang();
+  const { customers, entries, loading, pay, undoPayment, addCharge, undoCharge, removeCustomer } =
+    useUtang();
   const [amountText, setAmountText] = useState('');
+  const [chargeText, setChargeText] = useState('');
+  const [chargeError, setChargeError] = useState<string | undefined>();
   const [error, setError] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
 
@@ -57,6 +61,18 @@ export function CustomerView({ customerId, onDeleted }: CustomerViewProps) {
       setError(e instanceof Error ? e.message : 'Could not save');
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function submitCharge() {
+    const centavos = pesosToCentavos(chargeText);
+    if (!centavos) return setChargeError('Enter a valid amount, e.g. 50 or 50.50');
+    setChargeError(undefined);
+    try {
+      await addCharge(customerId, centavos);
+      setChargeText('');
+    } catch (e) {
+      setChargeError(e instanceof Error ? e.message : 'Could not save');
     }
   }
 
@@ -92,6 +108,21 @@ export function CustomerView({ customerId, onDeleted }: CustomerViewProps) {
         {formatPHP(owed)}
       </Text>
 
+      {canWrite ? (
+        <Card>
+          <Input
+            label="Add utang (₱)"
+            icon="add-circle-outline"
+            placeholder="0.00"
+            value={chargeText}
+            onChangeText={setChargeText}
+            error={chargeError}
+            keyboardType="decimal-pad"
+          />
+          <Button title="Add to utang" onPress={() => void submitCharge()} />
+        </Card>
+      ) : null}
+
       {canWrite && owed > 0 ? (
         <View style={{ gap: 8 }}>
           <Input
@@ -123,15 +154,23 @@ export function CustomerView({ customerId, onDeleted }: CustomerViewProps) {
           title={`${e.type === 'charge' ? 'Utang' : 'Payment'} · ${formatPHP(e.amountCentavos)}`}
           subtitle={toManilaDateString(e.occurredAt)}
           right={
-            canWrite && e.type === 'payment' ? (
+            canWrite && (e.type === 'payment' || e.saleId === null) ? (
               <Button
                 title="Undo"
                 variant="secondary"
-                onPress={() =>
-                  confirm('Undo this payment?', 'The balance goes back up.', 'Undo', () =>
-                    undoPayment(e.id),
-                  )
-                }
+                onPress={() => {
+                  if (e.type === 'payment') {
+                    confirm('Undo this payment?', 'The balance goes back up.', 'Undo', () =>
+                      undoPayment(e.id),
+                    );
+                  } else if (canRemoveCharge(e.amountCentavos, owed)) {
+                    confirm('Remove this utang?', 'The balance goes down.', 'Remove', () =>
+                      undoCharge(e.id),
+                    );
+                  } else {
+                    Alert.alert('Already partly paid', 'Undo the payment first.');
+                  }
+                }}
               />
             ) : undefined
           }

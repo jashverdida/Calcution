@@ -26,6 +26,8 @@ export const STORE_OPS = {
   customerArchive: 'store.customer.archive',
   paymentCreate: 'store.payment.create',
   paymentVoid: 'store.payment.void',
+  chargeCreate: 'store.charge.create',
+  chargeVoid: 'store.charge.void',
   listaCreate: 'store.lista.create',
   listaUpdate: 'store.lista.update',
   listaDelete: 'store.lista.delete',
@@ -317,5 +319,39 @@ export function deleteListaOp(id: string, name: string): NewOp {
     refs: [],
     payload: { id },
     label: `Remove from lista: ${name}`,
+  };
+}
+
+/** Operation: a utang amount typed in by hand. */
+export function createChargeOp(params: {
+  id: string;
+  customerId: string;
+  customerName: string;
+  amountCentavos: number;
+  occurredAt: string;
+}): NewOp {
+  return {
+    type: STORE_OPS.chargeCreate,
+    entity: entity('credit_entry', params.id),
+    action: 'create',
+    refs: [params.customerId],
+    payload: { ...params },
+    label: `Utang ${formatPHP(params.amountCentavos)} for ${params.customerName}`,
+  };
+}
+
+/** Operation: undo a hand-typed utang amount. */
+export function voidChargeOp(params: {
+  id: string;
+  customerId: string;
+  customerName: string;
+}): NewOp {
+  return {
+    type: STORE_OPS.chargeVoid,
+    entity: entity('credit_entry', params.id),
+    action: 'delete',
+    refs: [params.customerId],
+    payload: { ...params },
+    label: `Remove utang of ${params.customerName}`,
   };
 }

@@ -6,7 +6,7 @@ import { toManilaDateString } from '@/lib/dates';
 import type { CreditEntry, Restock, Sale, StoreExpense } from '../types';
 
 /** What a transaction is. */
-export type TransactionKind = 'sale' | 'payment' | 'expense' | 'restock';
+export type TransactionKind = 'sale' | 'charge' | 'payment' | 'expense' | 'restock';
 
 /** One line of the archive. */
 export interface Transaction {
@@ -31,8 +31,8 @@ export interface TransactionDay {
 }
 
 /**
- * Builds the archive, newest first. Utang charges are not listed separately: they are the sales
- * marked `onUtang`.
+ * Builds the archive, newest first. Utang from a sale is not listed twice: it is the sale marked
+ * `onUtang`. Hand-typed utang appears as `charge`.
  *
  * @param source - The records and id-to-name maps.
  * @param kind - Only this kind, or all when omitted.
@@ -60,9 +60,9 @@ export function transactionsByDay(
       onUtang: s.customerId !== null,
     })),
     ...source.entries
-      .filter((e) => e.type === 'payment')
+      .filter((e) => e.type === 'payment' || e.saleId === null)
       .map((e) => ({
-        kind: 'payment' as const,
+        kind: e.type,
         id: e.id,
         at: e.occurredAt,
         amountCentavos: e.amountCentavos,

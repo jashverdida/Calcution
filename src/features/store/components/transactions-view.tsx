@@ -27,6 +27,7 @@ export interface TransactionsViewProps {
 
 const KINDS: { kind: TransactionKind; label: string }[] = [
   { kind: 'sale', label: 'Sales' },
+  { kind: 'charge', label: 'Utang' },
   { kind: 'payment', label: 'Payments' },
   { kind: 'expense', label: 'Expenses' },
   { kind: 'restock', label: 'Restock' },
@@ -34,6 +35,7 @@ const KINDS: { kind: TransactionKind; label: string }[] = [
 
 const LABEL: Record<TransactionKind, string> = {
   sale: 'Sale',
+  charge: 'Utang',
   payment: 'Payment',
   expense: 'Expense',
   restock: 'Restock',
@@ -46,7 +48,7 @@ export function TransactionsView({ onNavigate }: TransactionsViewProps) {
   const { sales, loading, error, reload, undo } = useSales();
   const { expenses, reload: reloadExpenses } = useStoreExpenses();
   const { restocks, reload: reloadRestocks } = useRestocks();
-  const { customers, entries, undoPayment, reload: reloadUtang } = useUtang();
+  const { customers, entries, undoPayment, undoCharge, reload: reloadUtang } = useUtang();
   const { products } = useProducts();
   const [kind, setKind] = useState<TransactionKind | undefined>();
   if (!canRead) return <PrivateStoreNotice />;
@@ -88,6 +90,10 @@ export function TransactionsView({ onNavigate }: TransactionsViewProps) {
     } else if (item.kind === 'payment') {
       confirm('Undo this payment?', 'The balance goes back up.', 'Undo', () =>
         undoPayment(item.id),
+      );
+    } else if (item.kind === 'charge') {
+      confirm('Remove this utang?', `${item.name}: the balance goes down.`, 'Remove', () =>
+        undoCharge(item.id),
       );
     } else if (item.kind === 'expense') {
       onNavigate(`/store/expenses/${item.id}`);

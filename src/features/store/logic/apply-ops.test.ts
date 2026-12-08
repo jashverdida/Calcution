@@ -14,7 +14,9 @@ import { summarize } from './profit';
 import {
   adjustStockOp,
   archiveProductOp,
+  createChargeOp,
   createCustomerOp,
+  voidChargeOp,
   createExpenseOp,
   createPaymentOp,
   createProductOp,
@@ -341,5 +343,25 @@ describe('effectiveOps (no double counting after a sync)', () => {
   it('always keeps waiting changes, after the confirmed ones', () => {
     const waiting = queued(sale({ id: 's2' }));
     expect(effectiveOps([waiting], [{ op, at: 3000 }], 2000)).toEqual([op, waiting]);
+  });
+});
+
+describe('hand-typed utang', () => {
+  it('adds and removes the amount before it is synced', () => {
+    const add = queued(
+      createChargeOp({
+        id: 'm1',
+        customerId: 'c1',
+        customerName: 'Ana',
+        amountCentavos: 5000,
+        occurredAt: '2026-12-08T00:00:00.000Z',
+      }),
+    );
+    const added = applyUtangOps({ customers: [], entries: [] }, [add]);
+    expect(customerBalance(added.entries, 'c1')).toBe(5000);
+    const removed = applyUtangOps(added, [
+      queued(voidChargeOp({ id: 'm1', customerId: 'c1', customerName: 'Ana' })),
+    ]);
+    expect(removed.entries).toEqual([]);
   });
 });

@@ -253,4 +253,10 @@ export const TRANSLATIONS: Readonly<Record<string, readonly [string, string]>> =
   'Not enough, still needed': ['Kulang pa og', 'Kulang pa ng'],
   'Give this sukli': ['Ihatag nga sukli', 'Ibigay na sukli'],
   'Give change (sukli)': ['Kuhaa ang sukli', 'Kunin ang sukli'],
+  'Add utang (₱)': ['Dugang utang (₱)', 'Dagdag utang (₱)'],
+  'Add to utang': ['Idugang sa utang', 'Idagdag sa utang'],
+  'Amount they owe now (₱, optional)': [
+    'Utang nila karon (₱, opsyonal)',
+    'Utang nila ngayon (₱, opsyonal)',
+  ],
 };

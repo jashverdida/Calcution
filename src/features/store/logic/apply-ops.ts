@@ -171,6 +171,19 @@ export function applyUtangOps(data: UtangData, ops: readonly Op[]): UtangData {
           });
         }
         break;
+      case STORE_OPS.chargeCreate:
+        if (!entries.some((e) => e.id === p.id)) {
+          entries.push({
+            id: str(p.id),
+            customerId: str(p.customerId),
+            type: 'charge',
+            amountCentavos: num(p.amountCentavos),
+            occurredAt: str(p.occurredAt),
+            saleId: null,
+          });
+        }
+        break;
+      case STORE_OPS.chargeVoid:
       case STORE_OPS.paymentVoid:
         entries = entries.filter((e) => e.id !== p.id);
         break;

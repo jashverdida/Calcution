@@ -73,3 +73,13 @@ export function customersWithBalances(
       (a, b) => b.owedCentavos - a.owedCentavos || a.customer.name.localeCompare(b.customer.name),
     );
 }
+
+/**
+ * Whether a hand-typed amount can be removed without the balance going below zero.
+ *
+ * @param amountCentavos - The amount to remove.
+ * @param owedCentavos - Current balance.
+ */
+export function canRemoveCharge(amountCentavos: number, owedCentavos: number): boolean {
+  return amountCentavos <= owedCentavos;
+}

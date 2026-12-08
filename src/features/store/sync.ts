@@ -6,6 +6,7 @@
  */
 import { ignoreNotFound, type OpHandlers } from '@/lib/offline';
 import {
+  addCreditCharge,
   adjustStock,
   archiveCustomer,
   archiveProduct,
@@ -21,6 +22,7 @@ import {
   recordCreditPayment,
   updateProduct,
   updateStoreExpense,
+  voidCreditCharge,
   voidCreditPayment,
   voidSale,
 } from './api/store-api';
@@ -122,4 +124,12 @@ export const storeOpHandlers: OpHandlers = {
   [STORE_OPS.listaCreate]: (p) => createShoppingItem(str(p.familyId), item(p)),
   [STORE_OPS.listaUpdate]: (p) => updateShoppingItem(item(p)),
   [STORE_OPS.listaDelete]: (p) => ignoreNotFound(() => deleteShoppingItem(str(p.id))),
+  [STORE_OPS.chargeCreate]: (p) =>
+    addCreditCharge({
+      id: str(p.id),
+      customerId: str(p.customerId),
+      amountCentavos: num(p.amountCentavos),
+      occurredAt: str(p.occurredAt),
+    }),
+  [STORE_OPS.chargeVoid]: (p) => ignoreNotFound(() => voidCreditCharge(str(p.id))),
 };

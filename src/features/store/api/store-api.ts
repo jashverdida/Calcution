@@ -502,3 +502,25 @@ export async function updateShoppingItem(item: ShoppingItem): Promise<void> {
 export async function deleteShoppingItem(id: string): Promise<void> {
   checkOk(await supabase.rpc('delete_shopping_item', { p_id: id }));
 }
+
+/** Adds a hand-typed utang amount. Idempotent on `id`. */
+export async function addCreditCharge(params: {
+  id: string;
+  customerId: string;
+  amountCentavos: number;
+  occurredAt: string;
+}): Promise<void> {
+  checkOk(
+    await supabase.rpc('add_credit_charge', {
+      p_id: params.id,
+      p_customer_id: params.customerId,
+      p_amount_centavos: params.amountCentavos,
+      p_occurred_at: params.occurredAt,
+    }),
+  );
+}
+
+/** Removes a hand-typed utang amount. */
+export async function voidCreditCharge(id: string): Promise<void> {
+  checkOk(await supabase.rpc('void_credit_charge', { p_id: id }));
+}

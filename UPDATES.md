@@ -3,6 +3,7 @@
 Change log for Calcution, newest first. Details of each decision are in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## 2026-12-08
+- Type a utang amount directly. Needs migration `0011`.
 - Search about 900 Philippine products offline when adding to the lista or products.
 - Searchable item picker with snacks (lista and products), step-by-step sukli, profit calendar, tick/quantity flicker fixed.
 - One-tap item suggestions on the lista, grouped into cigarettes, drinks and others.

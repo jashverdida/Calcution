@@ -118,6 +118,8 @@ The store's grocery list (lista). Columns: `id`, `family_id`, `name`, `qty` (> 0
 - `can_read_store()`, `can_write_store()` (0007): store privacy helpers used by RLS.
 - Store RPCs (0008, store owner only): `log_sale` (snapshots price/cost, adds the utang charge for credit sales), `void_sale`, `log_restock` (optionally updates product cost), `void_restock`, `record_credit_payment` (refuses to exceed what is owed), `void_credit_payment`, `delete_store_record(table, id)` (products, customers with no balance, store_expenses). All idempotent on their client-generated ids where it matters.
 
+- (0011) `add_credit_charge` records a hand-typed utang amount (`credit_entries.sale_id` is null) and `void_credit_charge` removes one, refusing if part of it is already paid. Store owner only.
+
 ## RLS summary
 
 - `families`: members SELECT their own family. Admin may UPDATE only `name` and `store_shared_with_family` (column grants). No INSERT/DELETE (use RPCs).
