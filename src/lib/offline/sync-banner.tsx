@@ -1,10 +1,15 @@
 /**
- * Thin banner shown above the app when changes are waiting to be sent or could not be sent.
+ * Thin banner shown when changes could not be sent, or are waiting because the phone is offline or
+ * sending is slow. A normal quick sync shows nothing, so the screen does not jump on every tap.
  * @module lib/offline/sync-banner
  */
+import { useEffect, useState } from 'react';
 import { Pressable, Text } from 'react-native';
 import { useSync } from './sync-provider';
 import { colors } from '@/theme';
+
+/** How long an online sync may take before the banner appears. */
+const SLOW_MS = 4000;
 
 /** Props for {@link SyncBanner}. */
 export interface SyncBannerProps {
@@ -15,7 +20,19 @@ export interface SyncBannerProps {
 /** Shows nothing when everything is in sync. */
 export function SyncBanner({ onPress }: SyncBannerProps) {
   const { status } = useSync();
-  if (status.pending === 0 && status.failed === 0) return null;
+  const waiting = status.pending > 0;
+  const [slow, setSlow] = useState(false);
+
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(() => setSlow(true), SLOW_MS);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [waiting]);
+
+  if (status.failed === 0 && !(waiting && (status.offline || slow))) return null;
 
   const failedOnly = status.pending === 0;
   const text = failedOnly

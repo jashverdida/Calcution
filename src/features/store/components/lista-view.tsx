@@ -1,16 +1,18 @@
 /**
- * The grocery list screen: totals and budget on top, tap an item to tick it into the cart.
+ * The grocery list screen: totals and budget on top, type to add, tap an item to tick it into the
+ * cart. Ticked items move to the bottom.
  * @module features/store/components/lista-view
  */
 import { useState } from 'react';
-import { Alert, FlatList, Pressable, Text, View } from 'react-native';
+import { Alert, FlatList, Text, View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { formatPHP, pesosToCentavos } from '@/lib/money';
 import { useLista } from '../hooks/use-lista';
 import { useProducts } from '../hooks/use-products';
 import { useStoreAccess } from '../hooks/use-store-access';
-import { listaTotals, restockableItems } from '../logic/lista';
+import { listaTotals, restockableItems, sortForShopping } from '../logic/lista';
+import { ListaRow } from './lista-row';
 import { PrivateStoreNotice } from './private-store-notice';
 import { EmptyState, Hero } from '@/components/ui/card';
 import { colors } from '@/theme';
@@ -36,18 +38,28 @@ export function ListaView({ onNavigate }: ListaViewProps) {
     reload,
     budgetCentavos,
     setBudget,
+    addItem,
     saveItem,
     removeItem,
     restockChecked,
   } = useLista();
   const { products } = useProducts();
   const [budgetText, setBudgetText] = useState<string | null>(null);
+  const [newName, setNewName] = useState('');
 
   if (!canRead) return <PrivateStoreNotice />;
 
   const totals = listaTotals(items, budgetCentavos);
   const restockable = restockableItems(items, new Set(products.map((p) => p.id)));
   const checked = items.filter((i) => i.checked);
+
+  /** Adds what was typed as 1 piece with no price; details can be filled in later. */
+  function quickAdd() {
+    const name = newName.trim();
+    if (!name) return;
+    setNewName('');
+    void addItem({ name, qty: 1, unitPriceCentavos: 0, productId: null }).catch(fail);
+  }
 
   function confirmRestock() {
     Alert.alert(
@@ -73,7 +85,7 @@ export function ListaView({ onNavigate }: ListaViewProps) {
 
   return (
     <FlatList
-      data={items}
+      data={sortForShopping(items)}
       keyExtractor={(i) => i.id}
       refreshing={loading}
       onRefresh={reload}
@@ -93,8 +105,15 @@ export function ListaView({ onNavigate }: ListaViewProps) {
               </Text>
             ) : null}
           </Hero>
+          {totals.allCentavos > 0 || items.length > 0 ? (
+            <Text style={{ color: colors.muted, fontWeight: '700' }}>
+              {t('{done} of {total} in cart', { done: checked.length, total: items.length })}
+            </Text>
+          ) : null}
           <Input
             label="Budget (₱)"
+            icon="wallet-outline"
+            placeholder="0.00"
             value={budgetText ?? (budgetCentavos === null ? '' : String(budgetCentavos / 100))}
             onChangeText={(text) => {
               setBudgetText(text);
@@ -103,7 +122,23 @@ export function ListaView({ onNavigate }: ListaViewProps) {
             keyboardType="decimal-pad"
           />
           {canWrite ? (
-            <Button title="Add item" onPress={() => onNavigate('/store/lista/new')} />
+            <>
+              <Input
+                label="Add item"
+                icon="add-circle-outline"
+                placeholder={t('Type a name, then press enter')}
+                value={newName}
+                onChangeText={setNewName}
+                onSubmitEditing={quickAdd}
+                returnKeyType="done"
+                submitBehavior="submit"
+              />
+              <Button
+                title="Pick from products"
+                variant="secondary"
+                onPress={() => onNavigate('/store/lista/new')}
+              />
+            </>
           ) : null}
           {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
         </View>
@@ -112,49 +147,12 @@ export function ListaView({ onNavigate }: ListaViewProps) {
         loading ? undefined : <EmptyState icon="cart-outline" message="Nothing on the list yet." />
       }
       renderItem={({ item }) => (
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 8,
-            paddingHorizontal: 12,
-            backgroundColor: colors.surface,
-            borderRadius: 12,
-          }}
-        >
-          <Pressable
-            accessibilityRole="checkbox"
-            accessibilityState={{ checked: item.checked }}
-            disabled={!canWrite}
-            onPress={() => void saveItem({ ...item, checked: !item.checked }).catch(fail)}
-            style={{
-              flex: 1,
-              flexDirection: 'row',
-              alignItems: 'center',
-              gap: 12,
-              minHeight: 64,
-            }}
-          >
-            <Text style={{ fontSize: 26 }}>{item.checked ? '✅' : '⬜'}</Text>
-            <View style={{ flex: 1 }}>
-              <Text style={{ fontSize: 18 }}>
-                {item.qty} × {item.name}
-              </Text>
-              <Text style={{ color: colors.muted }}>
-                {item.unitPriceCentavos
-                  ? `${formatPHP(item.unitPriceCentavos)} each · ${formatPHP(item.qty * item.unitPriceCentavos)}`
-                  : 'No price yet'}
-              </Text>
-            </View>
-          </Pressable>
-          {canWrite ? (
-            <Button
-              title="Edit"
-              variant="secondary"
-              onPress={() => onNavigate(`/store/lista/${item.id}`)}
-            />
-          ) : null}
-        </View>
+        <ListaRow
+          item={item}
+          readOnly={!canWrite}
+          onChange={(next) => void saveItem(next).catch(fail)}
+          onEdit={() => onNavigate(`/store/lista/${item.id}`)}
+        />
       )}
       ListFooterComponent={
         canWrite && checked.length > 0 ? (

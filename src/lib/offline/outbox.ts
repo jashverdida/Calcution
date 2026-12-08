@@ -6,6 +6,8 @@
  *   unless another queued change refers to that record;
  * - update after create merges into the create; update after update merges;
  * - delete after update drops the update.
+ * An operation being sent right now is never merged into or cancelled: the server may already have
+ * its old contents, so the new change is queued after it.
  * @module lib/offline/outbox
  */
 import type { NewOp, Op } from './types';
@@ -23,15 +25,17 @@ function sameEntity(a: Op, b: Pick<Op, 'entity'>): boolean {
  * @param ops - Current queue (oldest first).
  * @param next - The new change.
  * @param meta - Id and time for the new operation (injected so tests are deterministic).
+ * @param sendingId - Id of the operation being sent right now, if any.
  * @returns The new queue. It may be shorter than before (changes cancelled out).
  */
 export function enqueueOp(
   ops: readonly Op[],
   next: NewOp,
   meta: { id: string; createdAt: string },
+  sendingId: string | null = null,
 ): Op[] {
   const op: Op = { ...next, ...meta, attempts: 0, status: 'pending', error: null };
-  const same = ops.filter((o) => sameEntity(o, op));
+  const same = ops.filter((o) => sameEntity(o, op) && o.id !== sendingId);
   const create = same.find((o) => o.action === 'create');
 
   if (op.action === 'delete') {
@@ -41,7 +45,7 @@ export function enqueueOp(
     if (create && !referencedElsewhere) {
       return ops.filter((o) => !sameEntity(o, op)); // never reached the server: cancel out
     }
-    return [...ops.filter((o) => !(sameEntity(o, op) && o.action === 'update')), op];
+    return [...ops.filter((o) => !(same.includes(o) && o.action === 'update')), op];
   }
 
   if (op.action === 'update') {
@@ -74,6 +78,8 @@ export type OutboxListener = (ops: readonly Op[]) => void;
 /** The persisted queue. Create one per signed-in user. */
 export class Outbox {
   private ops: Op[] = [];
+  /** Operation being sent right now (set by the sync engine). */
+  sendingId: string | null = null;
   private listeners = new Set<OutboxListener>();
 
   /**
@@ -107,7 +113,12 @@ export class Outbox {
   /** Adds a change (with cancel/merge rules) and saves the queue. */
   async enqueue(next: NewOp): Promise<void> {
     await this.set(
-      enqueueOp(this.ops, next, { id: this.newId(), createdAt: this.now().toISOString() }),
+      enqueueOp(
+        this.ops,
+        next,
+        { id: this.newId(), createdAt: this.now().toISOString() },
+        this.sendingId,
+      ),
     );
   }
 

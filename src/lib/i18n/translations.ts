@@ -204,4 +204,16 @@ export const TRANSLATIONS: Readonly<Record<string, readonly [string, string]>> =
   'No stock': ['Hurot na', 'Ubos na'],
   Low: ['Gamay na lang', 'Paubos na'],
   Stock: ['Stock', 'Stock'],
+  '{price} each': ['{price} kada buok', '{price} bawat isa'],
+  'No price yet': ['Wala pay presyo', 'Wala pang presyo'],
+  '{done} of {total} in cart': [
+    '{done} sa {total} naa na sa basket',
+    '{done} sa {total} nasa basket na',
+  ],
+  'Type a name, then press enter': [
+    'I-type ang ngalan, dayon enter',
+    'I-type ang pangalan, tapos enter',
+  ],
+  'Pick from products': ['Pili gikan sa paninda', 'Pumili sa mga paninda'],
+  'Cannot compute': ['Dili ma-compute', 'Hindi ma-compute'],
 };

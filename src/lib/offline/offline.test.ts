@@ -236,3 +236,23 @@ describe('SyncEngine', () => {
     expect([...serverRows]).toEqual(['a']);
   });
 });
+
+describe('changes made while one is being sent', () => {
+  it('queues them after it instead of merging, so they are not lost', async () => {
+    let n = 0;
+    const outbox = new Outbox(createUserStore(createMemoryStore(), 'u'), () => `x${(n += 1)}`);
+    const change = (checked: boolean) => ({
+      type: 'tick',
+      entity: { type: 'item', id: 'i' },
+      action: 'update' as const,
+      refs: [],
+      payload: { checked },
+      label: 'tick',
+    });
+    await outbox.enqueue(change(true));
+    outbox.sendingId = 'x1';
+    await outbox.enqueue(change(false));
+    await outbox.remove('x1');
+    expect(outbox.list().map((o) => o.payload.checked)).toEqual([false]);
+  });
+});

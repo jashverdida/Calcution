@@ -66,6 +66,7 @@ export class SyncEngine {
         continue;
       }
       try {
+        this.outbox.sendingId = op.id;
         await handler(op.payload, op);
         await this.outbox.remove(op.id);
         this.callbacks.onSynced?.(op);
@@ -78,6 +79,8 @@ export class SyncEngine {
         }
         await this.outbox.markFailed(op.id, error instanceof Error ? error.message : String(error));
         result.failed += 1;
+      } finally {
+        this.outbox.sendingId = null;
       }
     }
   }

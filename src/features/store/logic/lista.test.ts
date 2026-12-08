@@ -2,8 +2,8 @@ import type { NewOp, Op } from '@/lib/offline';
 import { createListaOp, deleteListaOp, updateListaOp } from '../ops';
 import type { ShoppingItem } from '../types';
 import { applyListaOps } from './apply-ops';
-import { change, evaluate, pressKey } from './calculator';
-import { listaTotals, restockableItems, validateListaForm } from './lista';
+import { change, equals, evaluate, pressKey } from './calculator';
+import { listaTotals, restockableItems, sortForShopping, validateListaForm } from './lista';
 
 const item = (over: Partial<ShoppingItem> = {}): ShoppingItem => ({
   id: 'i1',
@@ -96,5 +96,19 @@ describe('calculator', () => {
   it('computes sukli', () => {
     expect(change(3500, 5000)).toBe(1500);
     expect(change(3500, 2000)).toBe(-1500);
+  });
+});
+
+describe('shopping order and equals', () => {
+  it('puts ticked items last', () => {
+    const items = [item({ id: 'a', checked: true }), item({ id: 'b' }), item({ id: 'c' })];
+    expect(sortForShopping(items).map((i) => i.id)).toEqual(['b', 'c', 'a']);
+  });
+
+  it('turns the result into the new expression', () => {
+    expect(equals('2+3×1.50')).toBe('6.50');
+    expect(equals('2×3')).toBe('6');
+    expect(equals('1−5')).toBe('1−5');
+    expect(equals('5÷0')).toBe('5÷0');
   });
 });

@@ -83,3 +83,19 @@ export function evaluate(expression: string): number | null {
 export function change(totalCentavos: number, paidCentavos: number): number {
   return paidCentavos - totalCentavos;
 }
+
+/**
+ * Turns a result back into an expression, for the `=` key.
+ *
+ * @param expression - Current expression.
+ * @returns The result as typed text, or the expression unchanged if there is no result or it is
+ * negative (an expression cannot start with a minus).
+ * @example equals('2+3×1.50') // '6.50'
+ */
+export function equals(expression: string): string {
+  const result = evaluate(expression);
+  if (result === null || result < 0) return expression;
+  const cents = result % 100;
+  const whole = String((result - cents) / 100);
+  return cents ? `${whole}.${String(cents).padStart(2, '0')}` : whole;
+}
