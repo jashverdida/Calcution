@@ -31,3 +31,19 @@ export function validateCredentials(credentials: Credentials): CredentialsValida
 
   return { valid: Object.keys(errors).length === 0, errors };
 }
+
+/**
+ * Validates the login form. Only checks that a password was typed: the length rule is for new
+ * passwords, and applying it here would lock out accounts that already have a shorter one.
+ *
+ * @param credentials - Raw values typed by the user.
+ * @returns `valid` plus a human-readable message per invalid field.
+ * @example validateLogin({ email: 'a@b.co', password: '1234567' }).valid // true
+ */
+export function validateLogin(credentials: Credentials): CredentialsValidation {
+  const { email } = validateCredentials(credentials).errors;
+  const errors: CredentialsValidation['errors'] = {};
+  if (email) errors.email = email;
+  if (!credentials.password) errors.password = 'Password is required';
+  return { valid: Object.keys(errors).length === 0, errors };
+}

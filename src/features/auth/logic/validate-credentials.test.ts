@@ -1,4 +1,4 @@
-import { validateCredentials } from './validate-credentials';
+import { validateCredentials, validateLogin } from './validate-credentials';
 
 describe('validateCredentials', () => {
   it('accepts a valid email and password', () => {
@@ -21,5 +21,18 @@ describe('validateCredentials', () => {
     const result = validateCredentials({ email: 'a@b.co', password: '1234567' });
     expect(result.valid).toBe(false);
     expect(result.errors.password).toMatch(/at least 8/);
+  });
+});
+
+describe('validateLogin', () => {
+  it('accepts a short existing password', () => {
+    expect(validateLogin({ email: 'a@b.co', password: '1234567' }).valid).toBe(true);
+  });
+
+  it('still requires an email and a password', () => {
+    expect(validateLogin({ email: '', password: '' }).errors).toEqual({
+      email: 'Email is required',
+      password: 'Password is required',
+    });
   });
 });

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { Redirect, useRouter } from 'expo-router';
-import { AuthScreen, signIn, useSession, validateCredentials } from '@/features/auth';
+import { AuthScreen, signIn, useSession, validateLogin } from '@/features/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -17,7 +17,7 @@ export default function LoginScreen() {
   if (session) return <Redirect href="/onboarding" />;
 
   async function submit() {
-    const result = validateCredentials({ email, password });
+    const result = validateLogin({ email, password });
     setErrors(result.errors);
     if (!result.valid) return;
     setBusy(true);
