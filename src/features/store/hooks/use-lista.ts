@@ -10,16 +10,18 @@ import { useOfflineResource, useSync } from '@/lib/offline';
 import { listShoppingItems } from '../api/store-api';
 import { applyListaOps } from '../logic/apply-ops';
 import { restockableItems } from '../logic/lista';
+import { rememberName } from '../logic/suggestions';
 import { createListaOp, createRestockOp, deleteListaOp, updateListaOp } from '../ops';
 import type { Product, ShoppingItem, ShoppingItemInput } from '../types';
 
 const NONE: ShoppingItem[] = [];
 const TABLES = ['shopping_items'] as const;
 const BUDGET_KEY = 'lista:budget';
+const NAMES_KEY = 'lista:names';
 
 /**
  * @returns `items`, `loading`, `error`, `reload()`, `budgetCentavos` and `setBudget`, plus
- * `addItem`, `saveItem`, `removeItem` and `restockChecked`. Actions return once the change is
+ * `remembered` (names added before on this phone), `addItem`, `saveItem`, `removeItem` and `restockChecked`. Actions return once the change is
  * saved on the phone.
  */
 export function useLista() {
@@ -46,12 +48,21 @@ export function useLista() {
     [store],
   );
 
+  const [remembered, setRemembered] = useState<string[]>([]);
+
+  useEffect(() => {
+    // Re-read when the list changes: another screen may have added a new name.
+    void store?.getJson<string[]>(NAMES_KEY).then((names) => setRemembered(names ?? []));
+  }, [store, data]);
+
   const addItem = useCallback(
     async (input: ShoppingItemInput) => {
       if (!profile) throw new Error('Not signed in to a family');
+      const names = (await store?.getJson<string[]>(NAMES_KEY)) ?? [];
+      await store?.setJson(NAMES_KEY, rememberName(names, input.name));
       await enqueue(createListaOp(profile.familyId, { ...input, id: newId(), checked: false }));
     },
-    [profile, enqueue],
+    [profile, enqueue, store],
   );
 
   const saveItem = useCallback(
@@ -100,6 +111,7 @@ export function useLista() {
     reload,
     budgetCentavos,
     setBudget,
+    remembered,
     addItem,
     saveItem,
     removeItem,

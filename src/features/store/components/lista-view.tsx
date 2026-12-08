@@ -12,7 +12,9 @@ import { useLista } from '../hooks/use-lista';
 import { useProducts } from '../hooks/use-products';
 import { useStoreAccess } from '../hooks/use-store-access';
 import { listaTotals, restockableItems, sortForShopping } from '../logic/lista';
+import { itemSuggestions } from '../logic/suggestions';
 import { ListaRow } from './lista-row';
+import { Chip } from '@/components/ui/chip';
 import { PrivateStoreNotice } from './private-store-notice';
 import { EmptyState, Hero } from '@/components/ui/card';
 import { colors } from '@/theme';
@@ -38,6 +40,7 @@ export function ListaView({ onNavigate }: ListaViewProps) {
     reload,
     budgetCentavos,
     setBudget,
+    remembered,
     addItem,
     saveItem,
     removeItem,
@@ -54,11 +57,18 @@ export function ListaView({ onNavigate }: ListaViewProps) {
   const checked = items.filter((i) => i.checked);
 
   /** Adds what was typed as 1 piece with no price; details can be filled in later. */
-  function quickAdd() {
-    const name = newName.trim();
+  function quickAdd(text = newName) {
+    const name = text.trim();
     if (!name) return;
     setNewName('');
-    void addItem({ name, qty: 1, unitPriceCentavos: 0, productId: null }).catch(fail);
+    // A store product with the same name is linked, with its cost as the estimate.
+    const product = products.find((p) => p.name.toLowerCase() === name.toLowerCase());
+    void addItem({
+      name,
+      qty: 1,
+      unitPriceCentavos: product?.unitCostCentavos ?? 0,
+      productId: product?.id ?? null,
+    }).catch(fail);
   }
 
   function confirmRestock() {
@@ -129,10 +139,20 @@ export function ListaView({ onNavigate }: ListaViewProps) {
                 placeholder={t('Type a name, then press enter')}
                 value={newName}
                 onChangeText={setNewName}
-                onSubmitEditing={quickAdd}
+                onSubmitEditing={() => quickAdd()}
                 returnKeyType="done"
                 submitBehavior="submit"
               />
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+                {itemSuggestions({
+                  remembered,
+                  products: products.map((p) => p.name),
+                  onList: items.map((i) => i.name),
+                  typed: newName,
+                }).map((name) => (
+                  <Chip key={name} label={`+ ${name}`} onPress={() => quickAdd(name)} />
+                ))}
+              </View>
               <Button
                 title="Pick from products"
                 variant="secondary"
