@@ -20,6 +20,8 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ListItem } from '@/components/ui/list-item';
 import { colors } from '@/theme';
+import { LANGUAGES, useLanguage, useT } from '@/lib/i18n';
+import { Chip } from '@/components/ui/chip';
 
 const ROLE_LABELS: Record<Role, string> = {
   admin: 'Admin',
@@ -29,6 +31,8 @@ const ROLE_LABELS: Record<Role, string> = {
 
 /** Family settings: invite code, members and roles, store sharing, log out. */
 export default function SettingsScreen() {
+  const t = useT();
+  const { language, setLanguage } = useLanguage();
   const { profile, family, refresh } = useFamily();
   const { members, reload } = useFamilyMembers();
   const { session } = useSession();
@@ -82,7 +86,19 @@ export default function SettingsScreen() {
 
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
-      <Text style={{ fontWeight: '700' }}>Your profile</Text>
+      <Text style={{ fontWeight: '700' }}>{t('Language')}</Text>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        {LANGUAGES.map((l) => (
+          <Chip
+            key={l.code}
+            label={l.name}
+            selected={language === l.code}
+            onPress={() => setLanguage(l.code)}
+          />
+        ))}
+      </View>
+
+      <Text style={{ fontWeight: '700' }}>{t('Your profile')}</Text>
       {nameDraft === null ? (
         <View
           style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
@@ -114,10 +130,10 @@ export default function SettingsScreen() {
         </View>
       )}
       <Text>Email: {session?.user.email ?? ''}</Text>
-      <Text>Role: {ROLE_LABELS[profile.role]}</Text>
+      <Text>Role: {t(ROLE_LABELS[profile.role])}</Text>
 
       <Text style={{ fontSize: 20, fontWeight: '700', marginTop: 12 }}>{family.name}</Text>
-      <Text>Invite code (tap to copy)</Text>
+      <Text>{t('Invite code (tap to copy)')}</Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Invite code ${family.inviteCode.split('').join(' ')}. Tap to copy`}
@@ -145,16 +161,16 @@ export default function SettingsScreen() {
         />
       ) : null}
 
-      <Text style={{ fontWeight: '700', marginTop: 12 }}>Members</Text>
+      <Text style={{ fontWeight: '700', marginTop: 12 }}>{t('Members')}</Text>
       {members.map((m) => (
         <View key={m.id}>
-          <ListItem title={m.displayName} subtitle={ROLE_LABELS[m.role]} />
+          <ListItem title={m.displayName} subtitle={t(ROLE_LABELS[m.role])} />
           {isAdmin ? (
             <View style={{ flexDirection: 'row', gap: 8, paddingVertical: 4 }}>
               {ROLES.filter((r) => r !== m.role).map((r) => (
                 <Button
                   key={r}
-                  title={`Make ${ROLE_LABELS[r]}`}
+                  title={`→ ${t(ROLE_LABELS[r])}`}
                   variant="secondary"
                   onPress={() => changeRole(m.id, m.role, r)}
                 />
@@ -168,7 +184,7 @@ export default function SettingsScreen() {
         <View
           style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
         >
-          <Text style={{ flexShrink: 1 }}>Share Store data with the family (read-only)</Text>
+          <Text style={{ flexShrink: 1 }}>{t('Share Store data with the family (read-only)')}</Text>
           <Switch
             value={family.storeSharedWithFamily}
             onValueChange={(v) => attempt(() => setStoreShared(family.id, v))}

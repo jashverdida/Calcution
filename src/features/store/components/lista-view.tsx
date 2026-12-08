@@ -14,6 +14,7 @@ import { listaTotals, restockableItems } from '../logic/lista';
 import { PrivateStoreNotice } from './private-store-notice';
 import { EmptyState, Hero } from '@/components/ui/card';
 import { colors } from '@/theme';
+import { useT } from '@/lib/i18n';
 
 /** Props for {@link ListaView}. */
 export interface ListaViewProps {
@@ -26,6 +27,7 @@ const fail = (e: unknown) =>
 
 /** Lista with budget, running totals and "save as restock". */
 export function ListaView({ onNavigate }: ListaViewProps) {
+  const t = useT();
   const { canRead, canWrite } = useStoreAccess();
   const {
     items,
@@ -81,13 +83,13 @@ export function ListaView({ onNavigate }: ListaViewProps) {
         <View style={{ gap: 8 }}>
           <Hero label="In cart" value={formatPHP(totals.cartCentavos)}>
             <Text style={{ color: colors.onPrimary }}>
-              Whole list: {formatPHP(totals.allCentavos)}
+              {t('Whole list: {amount}', { amount: formatPHP(totals.allCentavos) })}
             </Text>
             {totals.leftCentavos !== null ? (
               <Text style={{ fontSize: 20, fontWeight: '800', color: colors.onPrimary }}>
                 {totals.leftCentavos < 0
-                  ? `⚠️ Over budget by ${formatPHP(-totals.leftCentavos)}`
-                  : `Left: ${formatPHP(totals.leftCentavos)}`}
+                  ? `⚠️ ${t('Over budget by {amount}', { amount: formatPHP(-totals.leftCentavos) })}`
+                  : t('Left: {amount}', { amount: formatPHP(totals.leftCentavos) })}
               </Text>
             ) : null}
           </Hero>
@@ -158,7 +160,10 @@ export function ListaView({ onNavigate }: ListaViewProps) {
         canWrite && checked.length > 0 ? (
           <View style={{ gap: 8, marginTop: 8 }}>
             {restockable.length > 0 ? (
-              <Button title={`Save ${restockable.length} as restock`} onPress={confirmRestock} />
+              <Button
+                title={t('Save {count} as restock', { count: restockable.length })}
+                onPress={confirmRestock}
+              />
             ) : null}
             <Button title="Remove ticked items" variant="secondary" onPress={confirmClear} />
           </View>

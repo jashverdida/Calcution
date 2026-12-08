@@ -8,6 +8,7 @@ import { Platform, Pressable, Text, View } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { colors, fontSize, radius, space } from '@/theme';
+import { useT } from '@/lib/i18n';
 
 /** Props for {@link DateField}. */
 export interface DateFieldProps {
@@ -31,10 +32,11 @@ const toText = (date: Date): string =>
 
 /** Labelled button showing the date; tapping it opens the calendar. */
 export function DateField({ label, value, onChange, max, error }: DateFieldProps) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   return (
     <View style={{ gap: space.xs }}>
-      <Text style={{ fontWeight: '600', color: colors.text }}>{label}</Text>
+      <Text style={{ fontWeight: '600', color: colors.text }}>{t(label)}</Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${value}`}

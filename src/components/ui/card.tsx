@@ -6,6 +6,7 @@ import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { colors, fontSize, radius, space } from '@/theme';
+import { useT } from '@/lib/i18n';
 
 /** A white rounded box that groups related content. */
 export function Card({ children }: { children: ReactNode }) {
@@ -37,6 +38,7 @@ export interface HeroProps {
 
 /** The green summary box at the top of a screen. */
 export function Hero({ label, value, children }: HeroProps) {
+  const t = useT();
   return (
     <View
       style={{
@@ -46,7 +48,7 @@ export function Hero({ label, value, children }: HeroProps) {
         borderRadius: radius.lg,
       }}
     >
-      <Text style={{ color: colors.primarySoft, fontWeight: '600' }}>{label}</Text>
+      <Text style={{ color: colors.primarySoft, fontWeight: '600' }}>{t(label)}</Text>
       <Text
         adjustsFontSizeToFit
         numberOfLines={1}
@@ -67,11 +69,12 @@ export interface EmptyStateProps {
 
 /** Shown in place of a list that has nothing in it. */
 export function EmptyState({ icon, message }: EmptyStateProps) {
+  const t = useT();
   return (
     <View style={{ alignItems: 'center', gap: space.sm, padding: space.xxl }}>
       <Ionicons name={icon} size={48} color={colors.border} />
       <Text style={{ fontSize: fontSize.md, textAlign: 'center', color: colors.muted }}>
-        {message}
+        {t(message)}
       </Text>
     </View>
   );

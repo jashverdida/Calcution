@@ -8,6 +8,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { colors, fontSize, radius, space } from '@/theme';
+import { useT } from '@/lib/i18n';
 
 /** Props for {@link AuthScreen}. */
 export interface AuthScreenProps {
@@ -20,6 +21,7 @@ export interface AuthScreenProps {
 
 /** Header, logo and form card. Keeps the form visible above the keyboard. */
 export function AuthScreen({ title, subtitle, children }: AuthScreenProps) {
+  const t = useT();
   const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView
@@ -76,9 +78,9 @@ export function AuthScreen({ title, subtitle, children }: AuthScreenProps) {
         >
           <View style={{ gap: space.xs }}>
             <Text style={{ fontSize: fontSize.lg, fontWeight: '800', color: colors.text }}>
-              {title}
+              {t(title)}
             </Text>
-            <Text style={{ color: colors.muted }}>{subtitle}</Text>
+            <Text style={{ color: colors.muted }}>{t(subtitle)}</Text>
           </View>
           {children}
         </View>

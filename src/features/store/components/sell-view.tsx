@@ -19,6 +19,7 @@ import { PrivateStoreNotice } from './private-store-notice';
 import { ProductRow } from './product-row';
 import { ShortcutGrid, type Shortcut } from './shortcut-grid';
 import { colors } from '@/theme';
+import { useT } from '@/lib/i18n';
 
 /** Props for {@link SellView}. */
 export interface SellViewProps {
@@ -42,6 +43,7 @@ const UNDO_MS = 6000;
 
 /** Sell screen with shortcuts to the other Store screens. */
 export function SellView({ onNavigate }: SellViewProps) {
+  const t = useT();
   const { canRead, canWrite } = useStoreAccess();
   const { products, loading, error, reload } = useProducts();
   const { sell, undo } = useSales();
@@ -117,7 +119,7 @@ export function SellView({ onNavigate }: SellViewProps) {
                     justifyContent: 'space-between',
                   }}
                 >
-                  <Text style={{ fontWeight: '700' }}>Sell on utang</Text>
+                  <Text style={{ fontWeight: '700' }}>{t('Sell on utang')}</Text>
                   <Switch value={utangOn} onValueChange={setUtangOn} />
                 </View>
                 {utangOn ? (
@@ -130,7 +132,10 @@ export function SellView({ onNavigate }: SellViewProps) {
                         onPress={() => setCustomerId(c.id)}
                       />
                     ))}
-                    <Chip label="+ New customer" onPress={() => onNavigate('/store/utang/new')} />
+                    <Chip
+                      label={t('+ New customer')}
+                      onPress={() => onNavigate('/store/utang/new')}
+                    />
                   </View>
                 ) : null}
               </>

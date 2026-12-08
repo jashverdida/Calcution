@@ -8,6 +8,7 @@ import { ReminderSync } from '@/features/bills';
 import { ConnectionProblem, useFamily } from '@/features/family';
 import { SyncBanner } from '@/lib/offline';
 import { colors } from '@/theme';
+import { useT } from '@/lib/i18n';
 
 /**
  * Builds a tab icon.
@@ -26,6 +27,7 @@ function tabIcon(name: keyof typeof Ionicons.glyphMap) {
  * directly above the tab bar, clear of the phone's status bar.
  */
 export default function TabsLayout() {
+  const t = useT();
   const { session, loading: sessionLoading } = useSession();
   const { profile, loading: familyLoading, error } = useFamily();
   const router = useRouter();
@@ -50,19 +52,19 @@ export default function TabsLayout() {
         <Tabs.Screen name="index" options={{ href: null }} />
         <Tabs.Screen
           name="store"
-          options={{ title: 'Store', headerShown: false, tabBarIcon: tabIcon('storefront') }}
+          options={{ title: t('Store'), headerShown: false, tabBarIcon: tabIcon('storefront') }}
         />
         <Tabs.Screen
           name="household"
-          options={{ title: 'Household', headerShown: false, tabBarIcon: tabIcon('home') }}
+          options={{ title: t('Household'), headerShown: false, tabBarIcon: tabIcon('home') }}
         />
         <Tabs.Screen
           name="bills"
-          options={{ title: 'Bills', headerShown: false, tabBarIcon: tabIcon('receipt') }}
+          options={{ title: t('Bills'), headerShown: false, tabBarIcon: tabIcon('receipt') }}
         />
         <Tabs.Screen
           name="settings"
-          options={{ title: 'Settings', headerShown: false, tabBarIcon: tabIcon('settings') }}
+          options={{ title: t('Settings'), headerShown: false, tabBarIcon: tabIcon('settings') }}
         />
       </Tabs>
     </>

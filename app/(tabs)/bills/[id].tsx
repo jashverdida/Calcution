@@ -6,9 +6,11 @@ import { Button } from '@/components/ui/button';
 import { ListItem } from '@/components/ui/list-item';
 import { toManilaDateString } from '@/lib/dates';
 import { formatPHP } from '@/lib/money';
+import { useT } from '@/lib/i18n';
 
 /** Edit a bill, see installment progress and payment history, undo a payment, or delete it (admin). */
 export default function BillDetailScreen() {
+  const t = useT();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { profile } = useFamily();
@@ -62,8 +64,8 @@ export default function BillDetailScreen() {
             {formatPHP(progress.remainingCentavos)}
           </Text>
         ) : null}
-        <Text style={{ fontWeight: '700', marginTop: 8 }}>Payment history</Text>
-        {history.length === 0 ? <Text>No payments yet.</Text> : null}
+        <Text style={{ fontWeight: '700', marginTop: 8 }}>{t('Payment history')}</Text>
+        {history.length === 0 ? <Text>{t('No payments yet.')}</Text> : null}
         {history.map((p) => (
           <ListItem
             key={p.id}

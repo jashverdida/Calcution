@@ -5,6 +5,7 @@ import { FamilyProvider } from '@/features/family';
 import { householdOpHandlers } from '@/features/household';
 import { storeOpHandlers } from '@/features/store';
 import { SyncProvider } from '@/lib/offline';
+import { LanguageProvider } from '@/lib/i18n';
 
 /** All operation handlers, by type. Module-level so the sync engine is created only once. */
 const OP_HANDLERS = { ...householdOpHandlers, ...billOpHandlers, ...storeOpHandlers };
@@ -39,10 +40,12 @@ function AppProviders({ children }: { children: React.ReactNode }) {
 /** Root layout: auth session -> offline sync -> family -> routes. Route guards live in the group layouts. */
 export default function RootLayout() {
   return (
-    <SessionProvider>
-      <AppProviders>
-        <Slot />
-      </AppProviders>
-    </SessionProvider>
+    <LanguageProvider>
+      <SessionProvider>
+        <AppProviders>
+          <Slot />
+        </AppProviders>
+      </SessionProvider>
+    </LanguageProvider>
   );
 }

@@ -4,6 +4,7 @@
  */
 import { ActivityIndicator, Pressable, Text } from 'react-native';
 import { colors, fontSize, radius, space } from '@/theme';
+import { useT } from '@/lib/i18n';
 
 /** Props for {@link Button}. */
 export interface ButtonProps {
@@ -19,6 +20,7 @@ export interface ButtonProps {
 
 /** A large-touch-target button with pressed, loading and disabled states. */
 export function Button({ title, onPress, loading, disabled, variant = 'primary' }: ButtonProps) {
+  const t = useT();
   const inactive = disabled || loading;
   const primary = variant === 'primary';
   const color = primary ? colors.onPrimary : colors.primary;
@@ -48,7 +50,7 @@ export function Button({ title, onPress, loading, disabled, variant = 'primary' 
       {loading ? (
         <ActivityIndicator color={color} />
       ) : (
-        <Text style={{ color, fontSize: fontSize.md, fontWeight: '700' }}>{title}</Text>
+        <Text style={{ color, fontSize: fontSize.md, fontWeight: '700' }}>{t(title)}</Text>
       )}
     </Pressable>
   );

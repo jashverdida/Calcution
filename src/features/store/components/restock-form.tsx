@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { validateRestockForm } from '../logic/validate-store';
 import type { Product } from '../types';
 import { colors } from '@/theme';
+import { useT } from '@/lib/i18n';
 
 /** Props for {@link RestockForm}. */
 export interface RestockFormProps {
@@ -27,6 +28,7 @@ export interface RestockFormProps {
 
 /** Pick a product, enter how many pieces came in and what each cost. */
 export function RestockForm({ products, initialProductId, onSubmit }: RestockFormProps) {
+  const t = useT();
   const [productId, setProductId] = useState<string | null>(initialProductId ?? null);
   const [qtyText, setQtyText] = useState('');
   const [costText, setCostText] = useState('');
@@ -61,7 +63,7 @@ export function RestockForm({ products, initialProductId, onSubmit }: RestockFor
       contentContainerStyle={{ padding: 16, gap: 12 }}
       keyboardShouldPersistTaps="handled"
     >
-      <Text style={{ fontWeight: '700' }}>Product</Text>
+      <Text style={{ fontWeight: '700' }}>{t('Product')}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {products.map((p) => (
           <Chip key={p.id} label={p.name} selected={productId === p.id} onPress={() => pick(p)} />

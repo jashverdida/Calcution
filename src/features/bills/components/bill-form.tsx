@@ -14,6 +14,7 @@ import { validateBillForm, type BillFormValues } from '../logic/validate-bill';
 import type { Bill, BillInput } from '../types';
 import { DateField } from '@/components/ui/date-field';
 import { colors } from '@/theme';
+import { useT } from '@/lib/i18n';
 
 /** Props for {@link BillForm}. */
 export interface BillFormProps {
@@ -30,6 +31,7 @@ function pesos(centavos: number | null): string {
 
 /** Kind chips (new bills only), name, amounts, due day, start date, reminder days, active switch. */
 export function BillForm({ initial, submitLabel, onSubmit }: BillFormProps) {
+  const t = useT();
   const [values, setValues] = useState<BillFormValues>(() => ({
     kind: initial?.kind ?? 'recurring',
     name: initial?.name ?? '',
@@ -81,12 +83,12 @@ export function BillForm({ initial, submitLabel, onSubmit }: BillFormProps) {
       {initial ? null : (
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Chip
-            label="Recurring bill"
+            label={t('Recurring bill')}
             selected={!isInstallment}
             onPress={() => set('kind', 'recurring')}
           />
           <Chip
-            label="Installment"
+            label={t('Installment')}
             selected={isInstallment}
             onPress={() => set('kind', 'installment')}
           />

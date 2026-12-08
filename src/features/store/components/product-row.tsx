@@ -3,6 +3,7 @@
  * @module features/store/components/product-row
  */
 import { Pressable, Text, View } from 'react-native';
+import { useT } from '@/lib/i18n';
 import { formatPHP } from '@/lib/money';
 import { stockStatus } from '../logic/stock';
 import type { Product } from '../types';
@@ -23,6 +24,7 @@ const STATUS_COLOR = { ok: colors.success, low: colors.warning, out: colors.dang
 
 /** Large tappable row. Tapping sells `qty` pieces immediately (with Undo on the screen). */
 export function ProductRow({ product, qty, onQtyChange, onSell, disabled }: ProductRowProps) {
+  const t = useT();
   const status = stockStatus(product);
   return (
     <View
@@ -47,7 +49,7 @@ export function ProductRow({ product, qty, onQtyChange, onSell, disabled }: Prod
         <Text style={{ fontSize: 18, fontWeight: '700' }}>{product.name}</Text>
         <Text>{formatPHP(product.unitPriceCentavos)}</Text>
         <Text style={{ color: STATUS_COLOR[status] }}>
-          {status === 'out' ? 'No stock' : status === 'low' ? 'Low: ' : 'Stock: '}
+          {status === 'out' ? t('No stock') : `${t(status === 'low' ? 'Low' : 'Stock')}: `}
           {status === 'out' ? `(${product.stockQty})` : product.stockQty}
         </Text>
       </Pressable>

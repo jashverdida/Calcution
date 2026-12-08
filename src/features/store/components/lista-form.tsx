@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { validateListaForm, type ListaFormResult } from '../logic/lista';
 import type { Product, ShoppingItem, ShoppingItemInput } from '../types';
 import { colors } from '@/theme';
+import { useT } from '@/lib/i18n';
 
 /** Props for {@link ListaForm}. */
 export interface ListaFormProps {
@@ -24,6 +25,7 @@ export interface ListaFormProps {
 
 /** Item name, quantity, price and the store product it restocks. */
 export function ListaForm({ products, initial, submitLabel, onSubmit }: ListaFormProps) {
+  const t = useT();
   const [name, setName] = useState(initial?.name ?? '');
   const [qtyText, setQtyText] = useState(String(initial?.qty ?? 1));
   const [priceText, setPriceText] = useState(
@@ -63,7 +65,7 @@ export function ListaForm({ products, initial, submitLabel, onSubmit }: ListaFor
     >
       {products.length > 0 ? (
         <>
-          <Text style={{ fontWeight: '700' }}>Store product (optional)</Text>
+          <Text style={{ fontWeight: '700' }}>{t('Store product (optional)')}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
             {products.map((p) => (
               <Chip

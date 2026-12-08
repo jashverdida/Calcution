@@ -12,6 +12,7 @@ import { customersWithBalances, totalOwed } from '../logic/credit';
 import { PrivateStoreNotice } from './private-store-notice';
 import { EmptyState, Hero } from '@/components/ui/card';
 import { colors } from '@/theme';
+import { useT } from '@/lib/i18n';
 
 /** Props for {@link UtangView}. */
 export interface UtangViewProps {
@@ -20,6 +21,7 @@ export interface UtangViewProps {
 
 /** Total owed plus one row per customer. */
 export function UtangView({ onNavigate }: UtangViewProps) {
+  const t = useT();
   const { canRead, canWrite } = useStoreAccess();
   const { customers, entries, loading, error, reload } = useUtang();
   if (!canRead) return <PrivateStoreNotice />;
@@ -58,7 +60,7 @@ export function UtangView({ onNavigate }: UtangViewProps) {
                   color: item.owedCentavos > 0 ? colors.danger : colors.success,
                 }}
               >
-                {item.owedCentavos > 0 ? formatPHP(item.owedCentavos) : 'Paid'}
+                {item.owedCentavos > 0 ? formatPHP(item.owedCentavos) : t('Paid')}
               </Text>
             }
           />

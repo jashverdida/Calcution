@@ -14,6 +14,7 @@ import { useUtang } from '../hooks/use-utang';
 import { customerBalance, validatePayment } from '../logic/credit';
 import { PrivateStoreNotice } from './private-store-notice';
 import { colors } from '@/theme';
+import { useT } from '@/lib/i18n';
 
 /** Props for {@link CustomerView}. */
 export interface CustomerViewProps {
@@ -24,6 +25,7 @@ export interface CustomerViewProps {
 
 /** Balance, payment form and movement history for a customer. */
 export function CustomerView({ customerId, onDeleted }: CustomerViewProps) {
+  const t = useT();
   const { canRead, canWrite } = useStoreAccess();
   const { customers, entries, loading, pay, undoPayment, removeCustomer } = useUtang();
   const [amountText, setAmountText] = useState('');
@@ -79,7 +81,7 @@ export function CustomerView({ customerId, onDeleted }: CustomerViewProps) {
     >
       <Text style={{ fontSize: 22, fontWeight: '700' }}>{customer.name}</Text>
       {customer.note ? <Text>{customer.note}</Text> : null}
-      <Text>Owes</Text>
+      <Text>{t('Owes')}</Text>
       <Text
         style={{
           fontSize: 32,
@@ -105,7 +107,7 @@ export function CustomerView({ customerId, onDeleted }: CustomerViewProps) {
             loading={busy}
           />
           <Button
-            title={`Paid in full (${formatPHP(owed)})`}
+            title={t('Paid in full ({amount})', { amount: formatPHP(owed) })}
             variant="secondary"
             onPress={() => void submitPayment(owed)}
             loading={busy}
@@ -113,7 +115,7 @@ export function CustomerView({ customerId, onDeleted }: CustomerViewProps) {
         </View>
       ) : null}
 
-      <Text style={{ fontWeight: '700', marginTop: 8 }}>History</Text>
+      <Text style={{ fontWeight: '700', marginTop: 8 }}>{t('History')}</Text>
       {history.length === 0 ? <Text>No utang yet.</Text> : null}
       {history.map((e) => (
         <ListItem

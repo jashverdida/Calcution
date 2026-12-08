@@ -5,6 +5,7 @@
 import { ScrollView, Text, View } from 'react-native';
 import { Chip } from '@/components/ui/chip';
 import { ENTRY_TYPES, type EntryFilters } from '../types';
+import { useT } from '@/lib/i18n';
 
 /** Props for {@link FilterBar}. */
 export interface FilterBarProps {
@@ -26,23 +27,24 @@ function Row<T extends string>(props: {
   value: T | undefined;
   onSelect: (value: T | undefined) => void;
 }) {
+  const t = useT();
   return (
     <View style={{ gap: 4 }}>
-      <Text style={{ fontWeight: '600' }}>{props.label}</Text>
+      <Text style={{ fontWeight: '600' }}>{t(props.label)}</Text>
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={{ gap: 8 }}
       >
         <Chip
-          label="All"
+          label={t('All')}
           selected={props.value === undefined}
           onPress={() => props.onSelect(undefined)}
         />
         {props.options.map((o) => (
           <Chip
             key={o.value}
-            label={o.label}
+            label={props.label === 'Type' ? t(o.label) : o.label}
             selected={props.value === o.value}
             onPress={() => props.onSelect(props.value === o.value ? undefined : o.value)}
           />

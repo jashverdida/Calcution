@@ -8,6 +8,7 @@ import { toManilaDateString } from '@/lib/dates';
 import { formatPHP } from '@/lib/money';
 import type { HouseholdEntry } from '../types';
 import { colors } from '@/theme';
+import { useT } from '@/lib/i18n';
 
 /** Props for {@link EntryListItem}. */
 export interface EntryListItemProps {
@@ -21,9 +22,10 @@ const TYPE_LABELS = { add: 'Added', deduction: 'Deduction', expense: 'Expense' }
 
 /** Row showing category, who/when, an optional note, and the signed amount. */
 export function EntryListItem({ entry, memberName, onPress }: EntryListItemProps) {
+  const t = useT();
   const incoming = entry.type === 'add';
   const subtitle = [
-    `${TYPE_LABELS[entry.type]} · ${memberName} · ${toManilaDateString(entry.occurredAt)}`,
+    `${t(TYPE_LABELS[entry.type])} · ${memberName} · ${toManilaDateString(entry.occurredAt)}`,
     entry.note,
   ]
     .filter(Boolean)

@@ -14,6 +14,7 @@ import type { PeriodKind } from '../types';
 import { PrivateStoreNotice } from './private-store-notice';
 import { Card, Hero } from '@/components/ui/card';
 import { colors } from '@/theme';
+import { useT } from '@/lib/i18n';
 
 const KINDS: { kind: PeriodKind; label: string }[] = [
   { kind: 'day', label: 'Day' },
@@ -22,9 +23,10 @@ const KINDS: { kind: PeriodKind; label: string }[] = [
 ];
 
 function Line({ label, centavos, bold }: { label: string; centavos: number; bold?: boolean }) {
+  const t = useT();
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 6 }}>
-      <Text style={{ fontWeight: bold ? '800' : '400', fontSize: bold ? 18 : 16 }}>{label}</Text>
+      <Text style={{ fontWeight: bold ? '800' : '400', fontSize: bold ? 18 : 16 }}>{t(label)}</Text>
       <Text
         style={{
           fontWeight: bold ? '800' : '600',
@@ -40,6 +42,7 @@ function Line({ label, centavos, bold }: { label: string; centavos: number; bold
 
 /** Revenue, cost, gross profit, expenses and net profit for the chosen period. */
 export function ProfitView() {
+  const t = useT();
   const { canRead } = useStoreAccess();
   const [kind, setKind] = useState<PeriodKind>('day');
   const [anchor, setAnchor] = useState(() => todayAnchor(new Date()));
@@ -51,7 +54,7 @@ export function ProfitView() {
         {KINDS.map((k) => (
           <Chip
             key={k.kind}
-            label={k.label}
+            label={t(k.label)}
             selected={kind === k.kind}
             onPress={() => setKind(k.kind)}
           />
@@ -63,7 +66,7 @@ export function ProfitView() {
           variant="secondary"
           onPress={() => setAnchor(shiftAnchor(kind, anchor, -1))}
         />
-        <Text style={{ fontWeight: '700' }}>{label}</Text>
+        <Text style={{ fontWeight: '700' }}>{t(label)}</Text>
         <Button
           title="›"
           variant="secondary"

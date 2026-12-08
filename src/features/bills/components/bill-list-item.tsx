@@ -8,6 +8,7 @@ import { ListItem } from '@/components/ui/list-item';
 import { formatPHP } from '@/lib/money';
 import type { Bill, BillOccurrence, BillStatus } from '../types';
 import { colors } from '@/theme';
+import { useT } from '@/lib/i18n';
 
 /** Props for {@link BillListItem}. */
 export interface BillListItemProps {
@@ -29,12 +30,13 @@ const STATUS_LABELS: Record<BillStatus, string> = {
 
 /** List row; tapping it opens the bill, the button records a payment. */
 export function BillListItem({ bill, occurrence, status, onOpen, onMarkPaid }: BillListItemProps) {
+  const t = useT();
   const progress =
     occurrence?.installmentNumber != null
       ? ` · ${occurrence.installmentNumber}/${bill.totalInstallments}`
       : '';
   const subtitle = occurrence
-    ? `${STATUS_LABELS[status ?? 'upcoming']} · due ${occurrence.dueDate} · ${formatPHP(occurrence.amountCentavos)}${progress}`
+    ? `${t(STATUS_LABELS[status ?? 'upcoming'])} · due ${occurrence.dueDate} · ${formatPHP(occurrence.amountCentavos)}${progress}`
     : bill.kind === 'installment'
       ? 'All installments paid'
       : 'Nothing due';
@@ -50,7 +52,7 @@ export function BillListItem({ bill, occurrence, status, onOpen, onMarkPaid }: B
               <Button title="Mark paid" variant="secondary" onPress={onMarkPaid} />
             </View>
           ) : (
-            <Text style={{ color: colors.success, fontWeight: '700' }}>Done</Text>
+            <Text style={{ color: colors.success, fontWeight: '700' }}>{t('Done')}</Text>
           )
         }
       />

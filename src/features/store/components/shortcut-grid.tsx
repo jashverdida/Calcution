@@ -5,6 +5,7 @@
 import { Pressable, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { colors, radius, space } from '@/theme';
+import { useT } from '@/lib/i18n';
 
 /** One destination. */
 export interface Shortcut {
@@ -21,6 +22,7 @@ export interface ShortcutGridProps {
 
 /** Large icon tiles, easier to hit than small text pills. */
 export function ShortcutGrid({ shortcuts, onNavigate }: ShortcutGridProps) {
+  const t = useT();
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: space.sm }}>
       {shortcuts.map((s) => (
@@ -42,7 +44,7 @@ export function ShortcutGrid({ shortcuts, onNavigate }: ShortcutGridProps) {
           >
             <Ionicons name={s.icon} size={28} color={colors.primary} />
           </View>
-          <Text style={{ fontWeight: '600', color: colors.text }}>{s.label}</Text>
+          <Text style={{ fontWeight: '600', color: colors.text }}>{t(s.label)}</Text>
         </Pressable>
       ))}
     </View>

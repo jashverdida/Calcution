@@ -13,6 +13,7 @@ import { validateEntryForm, type EntryFormValues } from '../logic/validate-entry
 import { ENTRY_TYPES, type EntryInput, type HouseholdEntry } from '../types';
 import { DateField } from '@/components/ui/date-field';
 import { colors } from '@/theme';
+import { useT } from '@/lib/i18n';
 
 /** Props for {@link EntryForm}. */
 export interface EntryFormProps {
@@ -27,6 +28,7 @@ const TYPE_LABELS = { add: 'Add money', deduction: 'Deduction', expense: 'Expens
 
 /** Type chips, amount, category (typed or quick-picked), note and date. */
 export function EntryForm({ initial, submitLabel, onSubmit }: EntryFormProps) {
+  const tr = useT();
   const [values, setValues] = useState<EntryFormValues>(() => ({
     type: initial?.type ?? 'expense',
     amountText: initial ? (initial.amountCentavos / 100).toFixed(2) : '',
@@ -67,12 +69,12 @@ export function EntryForm({ initial, submitLabel, onSubmit }: EntryFormProps) {
       keyboardShouldPersistTaps="handled"
     >
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        {ENTRY_TYPES.map((t) => (
+        {ENTRY_TYPES.map((type) => (
           <Chip
-            key={t}
-            label={TYPE_LABELS[t]}
-            selected={values.type === t}
-            onPress={() => set('type', t)}
+            key={type}
+            label={tr(TYPE_LABELS[type])}
+            selected={values.type === type}
+            onPress={() => set('type', type)}
           />
         ))}
       </View>
