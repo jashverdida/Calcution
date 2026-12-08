@@ -94,3 +94,7 @@ Expo Go cannot test scheduled notifications, so use a development build:
    and the same for `EXPO_PUBLIC_SUPABASE_ANON_KEY`.
 3. `npx eas-cli@latest build --profile development --platform android`, then install the APK on the phone.
 4. `npm run dev-client` and open the installed app. Open the Alerts tab and turn on reminders, then add a bill due soon.
+
+## Credits
+
+Product names in `src/features/store/data/` come from [Open Food Facts](https://world.openfoodfacts.org), under the [ODbL](https://opendatacommons.org/licenses/odbl/1-0/).

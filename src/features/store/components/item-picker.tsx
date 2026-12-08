@@ -72,6 +72,9 @@ export function ItemPicker({ own, taken, onPick }: ItemPickerProps) {
           <Text style={{ padding: space.lg, color: colors.muted }}>{t('Nothing here yet.')}</Text>
         ) : null}
       </View>
+      <Text style={{ color: colors.muted, fontSize: fontSize.sm }}>
+        Product names from Open Food Facts (ODbL)
+      </Text>
     </View>
   );
 }
