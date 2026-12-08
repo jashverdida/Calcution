@@ -92,6 +92,8 @@ export function SellView({ onNavigate }: SellViewProps) {
         ListHeaderComponent={
           <View style={{ gap: 10, marginBottom: 12 }}>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              <Chip label="Lista" onPress={() => onNavigate('/store/lista')} />
+              <Chip label="Calculator" onPress={() => onNavigate('/store/calculator')} />
               <Chip label="Utang" onPress={() => onNavigate('/store/utang')} />
               <Chip label="Profit" onPress={() => onNavigate('/store/profit')} />
               <Chip label="Products" onPress={() => onNavigate('/store/products')} />

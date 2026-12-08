@@ -64,8 +64,8 @@ Features import from each other only through their `index.ts`.
 | 2 | Household ledger | Done |
 | 3 | Bills, installments, reminders | Done |
 | 4 | Store, utang, profit | Done |
-| 5 | Offline support and sync | Planned |
-| 6 | UI/UX, Bisaya/Tagalog labels, theme | Planned |
+| 5 | Offline support and sync | Done |
+| 6 | Lista and calculator (done); UI/UX, Bisaya/Tagalog labels, theme | In progress |
 
 See [UPDATES.md](UPDATES.md) for the change log, [CLAUDE.md](CLAUDE.md) for the full spec and rules,
 and [docs/](docs/) for architecture, schema and decisions.

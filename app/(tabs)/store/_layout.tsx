@@ -16,6 +16,10 @@ export default function StoreLayout() {
       <Stack.Screen name="expenses/index" options={{ title: 'Store expenses' }} />
       <Stack.Screen name="expenses/new" options={{ title: 'Add expense' }} />
       <Stack.Screen name="expenses/[id]" options={{ title: 'Edit expense' }} />
+      <Stack.Screen name="lista/index" options={{ title: 'Lista' }} />
+      <Stack.Screen name="lista/new" options={{ title: 'Add to lista' }} />
+      <Stack.Screen name="lista/[id]" options={{ title: 'Edit item' }} />
+      <Stack.Screen name="calculator" options={{ title: 'Calculator' }} />
       <Stack.Screen name="history" options={{ title: 'Sales history' }} />
     </Stack>
   );

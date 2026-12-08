@@ -97,6 +97,10 @@ Customer balance = sum(charge) - sum(payment); profit = sum(qty x price) - sum(q
 
 `id`, `family_id`, `product_id`, `delta` (int, not 0), `created_by`, timestamps. A stock recount is stored as a +/- delta (via `adjust_stock`), so an offline recount cannot overwrite sales made elsewhere. SELECT follows the Store privacy rules; writes only through `adjust_stock`.
 
+## `shopping_items` (0010)
+
+The store's grocery list (lista). Columns: `id`, `family_id`, `name`, `qty` (> 0), `unit_price_centavos` (>= 0, 0 = unknown), `product_id` (nullable, same family), `checked`, `created_at`, `updated_at`, `deleted_at`. Read and write rules match the other store tables. Removed with `delete_shopping_item(p_id)` (soft delete). Published to Realtime. The shopping budget is stored on the phone only.
+
 ## Functions
 
 - `set_updated_at()`: trigger function.

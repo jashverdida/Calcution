@@ -17,6 +17,7 @@ const REALTIME_TABLES = [
   'bills',
   'bill_payments',
   'products',
+  'shopping_items',
   'customers',
   'sales',
   'restocks',

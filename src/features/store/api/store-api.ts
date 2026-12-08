@@ -12,6 +12,7 @@ import type {
   ProductInput,
   Restock,
   Sale,
+  ShoppingItem,
   StoreExpense,
   StoreExpenseInput,
 } from '../types';
@@ -440,4 +441,64 @@ export async function recordCreditPayment(params: {
 /** Undoes a utang payment recorded by mistake. */
 export async function voidCreditPayment(id: string): Promise<void> {
   checkOk(await supabase.rpc('void_credit_payment', { p_id: id }));
+}
+
+// ---- Lista (grocery list) -------------------------------------------------------------------
+
+interface ShoppingRow {
+  id: string;
+  name: string;
+  qty: number;
+  unit_price_centavos: number;
+  product_id: string | null;
+  checked: boolean;
+}
+
+const toShoppingRow = (i: ShoppingItem) => ({
+  name: i.name,
+  qty: i.qty,
+  unit_price_centavos: i.unitPriceCentavos,
+  product_id: i.productId,
+  checked: i.checked,
+});
+
+/** Lists the lista in the order items were added. */
+export async function listShoppingItems(): Promise<ShoppingItem[]> {
+  const rows = check(
+    await supabase
+      .from('shopping_items')
+      .select('id, name, qty, unit_price_centavos, product_id, checked')
+      .order('created_at')
+      .returns<ShoppingRow[]>(),
+  );
+  return (rows ?? []).map((r) => ({
+    id: r.id,
+    name: r.name,
+    qty: r.qty,
+    unitPriceCentavos: r.unit_price_centavos,
+    productId: r.product_id,
+    checked: r.checked,
+  }));
+}
+
+/** Adds a lista item (client-generated id; retrying is harmless). */
+export async function createShoppingItem(familyId: string, item: ShoppingItem): Promise<void> {
+  checkOk(
+    await supabase
+      .from('shopping_items')
+      .upsert(
+        { id: item.id, family_id: familyId, ...toShoppingRow(item) },
+        { onConflict: 'id', ignoreDuplicates: true },
+      ),
+  );
+}
+
+/** Saves a lista item. An item already removed elsewhere is left removed. */
+export async function updateShoppingItem(item: ShoppingItem): Promise<void> {
+  checkOk(await supabase.from('shopping_items').update(toShoppingRow(item)).eq('id', item.id));
+}
+
+/** Soft-deletes a lista item. */
+export async function deleteShoppingItem(id: string): Promise<void> {
+  checkOk(await supabase.rpc('delete_shopping_item', { p_id: id }));
 }

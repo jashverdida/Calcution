@@ -8,7 +8,7 @@
  */
 import { formatPHP } from '@/lib/money';
 import type { NewOp } from '@/lib/offline';
-import type { ProductInput, StoreExpenseInput } from './types';
+import type { ProductInput, ShoppingItem, StoreExpenseInput } from './types';
 
 /** Operation type keys (also the handler keys). */
 export const STORE_OPS = {
@@ -26,6 +26,9 @@ export const STORE_OPS = {
   customerArchive: 'store.customer.archive',
   paymentCreate: 'store.payment.create',
   paymentVoid: 'store.payment.void',
+  listaCreate: 'store.lista.create',
+  listaUpdate: 'store.lista.update',
+  listaDelete: 'store.lista.delete',
 } as const;
 
 const entity = (type: string, id: string) => ({ type, id });
@@ -278,5 +281,41 @@ export function voidPaymentOp(params: {
     refs: [params.customerId],
     payload: { ...params },
     label: `Undo utang payment from ${params.customerName}`,
+  };
+}
+
+/** Operation: add an item to the lista. */
+export function createListaOp(familyId: string, item: ShoppingItem): NewOp {
+  return {
+    type: STORE_OPS.listaCreate,
+    entity: entity('shopping_item', item.id),
+    action: 'create',
+    refs: item.productId ? [item.productId] : [],
+    payload: { familyId, ...item },
+    label: `Add to lista: ${item.name}`,
+  };
+}
+
+/** Operation: change a lista item (including ticking it). Carries the whole item. */
+export function updateListaOp(item: ShoppingItem): NewOp {
+  return {
+    type: STORE_OPS.listaUpdate,
+    entity: entity('shopping_item', item.id),
+    action: 'update',
+    refs: item.productId ? [item.productId] : [],
+    payload: { ...item },
+    label: `Lista: ${item.name}`,
+  };
+}
+
+/** Operation: remove a lista item. */
+export function deleteListaOp(id: string, name: string): NewOp {
+  return {
+    type: STORE_OPS.listaDelete,
+    entity: entity('shopping_item', id),
+    action: 'delete',
+    refs: [],
+    payload: { id },
+    label: `Remove from lista: ${name}`,
   };
 }

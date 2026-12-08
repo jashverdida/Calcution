@@ -6,7 +6,7 @@
  */
 import type { Op } from '@/lib/offline';
 import { STORE_OPS } from '../ops';
-import type { CreditEntry, Customer, Product, Sale, StoreExpense } from '../types';
+import type { CreditEntry, Customer, Product, Sale, ShoppingItem, StoreExpense } from '../types';
 import { inPeriod, type PeriodRange } from './periods';
 
 const num = (v: unknown) => v as number;
@@ -240,4 +240,33 @@ export function applyProfitOps(
   const sales = applySaleOps(data.sales, ops).filter((s) => inPeriod(s.soldAt, range));
   const expenses = applyExpenseOps(data.expenses, ops).filter((e) => inPeriod(e.occurredAt, range));
   return { sales, expenses };
+}
+
+/**
+ * The lista with added, changed and removed items applied, in the order they were added.
+ *
+ * @param items - Server (or cached) items.
+ * @param ops - Waiting operations, oldest first.
+ */
+export function applyListaOps(items: readonly ShoppingItem[], ops: readonly Op[]): ShoppingItem[] {
+  let result = [...items];
+  for (const op of ops) {
+    const p = op.payload;
+    const next = (): ShoppingItem => ({
+      id: str(p.id),
+      name: str(p.name),
+      qty: num(p.qty),
+      unitPriceCentavos: num(p.unitPriceCentavos),
+      productId: (p.productId as string | null) ?? null,
+      checked: p.checked as boolean,
+    });
+    if (op.type === STORE_OPS.listaCreate && !result.some((i) => i.id === p.id)) {
+      result.push(next());
+    } else if (op.type === STORE_OPS.listaUpdate) {
+      result = result.map((i) => (i.id === p.id ? next() : i));
+    } else if (op.type === STORE_OPS.listaDelete) {
+      result = result.filter((i) => i.id !== p.id);
+    }
+  }
+  return result;
 }

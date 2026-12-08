@@ -83,5 +83,21 @@ export interface StoreExpenseInput {
   occurredAt: Date;
 }
 
+/** A line on the grocery list (lista). Mirrors `shopping_items`. */
+export interface ShoppingItem {
+  id: string;
+  name: string;
+  qty: number;
+  /** Estimated, then actual, price per piece. 0 means not known yet. */
+  unitPriceCentavos: number;
+  /** The store product this item restocks, if any. */
+  productId: string | null;
+  /** True once it is in the cart. */
+  checked: boolean;
+}
+
+/** Validated data to create or update a lista item. */
+export type ShoppingItemInput = Omit<ShoppingItem, 'id' | 'checked'>;
+
 /** Granularity of the profit summary. */
 export type PeriodKind = 'day' | 'week' | 'month';

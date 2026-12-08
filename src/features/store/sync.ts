@@ -10,6 +10,9 @@ import {
   archiveCustomer,
   archiveProduct,
   createCustomer,
+  createShoppingItem,
+  deleteShoppingItem,
+  updateShoppingItem,
   createProduct,
   createStoreExpense,
   deleteStoreExpense,
@@ -22,9 +25,19 @@ import {
   voidSale,
 } from './api/store-api';
 import { STORE_OPS } from './ops';
+import type { ShoppingItem } from './types';
 
 const str = (v: unknown) => v as string;
 const num = (v: unknown) => v as number;
+
+const item = (p: Record<string, unknown>): ShoppingItem => ({
+  id: str(p.id),
+  name: str(p.name),
+  qty: num(p.qty),
+  unitPriceCentavos: num(p.unitPriceCentavos),
+  productId: (p.productId as string | null) ?? null,
+  checked: p.checked as boolean,
+});
 
 /** Server handlers for the Store operations. */
 export const storeOpHandlers: OpHandlers = {
@@ -106,4 +119,7 @@ export const storeOpHandlers: OpHandlers = {
       occurredAt: str(p.occurredAt),
     }),
   [STORE_OPS.paymentVoid]: (p) => ignoreNotFound(() => voidCreditPayment(str(p.id))),
+  [STORE_OPS.listaCreate]: (p) => createShoppingItem(str(p.familyId), item(p)),
+  [STORE_OPS.listaUpdate]: (p) => updateShoppingItem(item(p)),
+  [STORE_OPS.listaDelete]: (p) => ignoreNotFound(() => deleteShoppingItem(str(p.id))),
 };
