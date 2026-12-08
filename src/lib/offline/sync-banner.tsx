@@ -4,6 +4,7 @@
  */
 import { Pressable, Text } from 'react-native';
 import { useSync } from './sync-provider';
+import { colors } from '@/theme';
 
 /** Props for {@link SyncBanner}. */
 export interface SyncBannerProps {
@@ -32,10 +33,10 @@ export function SyncBanner({ onPress }: SyncBannerProps) {
       style={{
         paddingVertical: 8,
         paddingHorizontal: 12,
-        backgroundColor: status.failed > 0 ? '#b91c1c' : '#b45309',
+        backgroundColor: status.failed > 0 ? colors.danger : colors.warning,
       }}
     >
-      <Text style={{ color: '#fff', fontWeight: '600' }}>
+      <Text style={{ color: colors.onPrimary, fontWeight: '600' }}>
         {text}
         {status.failed > 0 && !failedOnly ? ` · ${status.failed} failed` : ''}
       </Text>

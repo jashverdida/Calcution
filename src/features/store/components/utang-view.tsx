@@ -10,6 +10,8 @@ import { useStoreAccess } from '../hooks/use-store-access';
 import { useUtang } from '../hooks/use-utang';
 import { customersWithBalances, totalOwed } from '../logic/credit';
 import { PrivateStoreNotice } from './private-store-notice';
+import { EmptyState, Hero } from '@/components/ui/card';
+import { colors } from '@/theme';
 
 /** Props for {@link UtangView}. */
 export interface UtangViewProps {
@@ -31,15 +33,16 @@ export function UtangView({ onNavigate }: UtangViewProps) {
       contentContainerStyle={{ padding: 16 }}
       ListHeaderComponent={
         <View style={{ gap: 8, marginBottom: 12 }}>
-          <Text>Total utang</Text>
-          <Text style={{ fontSize: 32, fontWeight: '800' }}>{formatPHP(totalOwed(entries))}</Text>
+          <Hero label="Total utang" value={formatPHP(totalOwed(entries))} />
           {canWrite ? (
             <Button title="Add customer" onPress={() => onNavigate('/store/utang/new')} />
           ) : null}
-          {error ? <Text style={{ color: '#b91c1c' }}>{error}</Text> : null}
+          {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
         </View>
       }
-      ListEmptyComponent={loading ? undefined : <Text>No customers yet.</Text>}
+      ListEmptyComponent={
+        loading ? undefined : <EmptyState icon="people-outline" message="No customers yet." />
+      }
       renderItem={({ item }) => (
         <Pressable
           accessibilityRole="button"
@@ -50,7 +53,10 @@ export function UtangView({ onNavigate }: UtangViewProps) {
             subtitle={item.customer.note ?? undefined}
             right={
               <Text
-                style={{ fontWeight: '700', color: item.owedCentavos > 0 ? '#b91c1c' : '#15803d' }}
+                style={{
+                  fontWeight: '700',
+                  color: item.owedCentavos > 0 ? colors.danger : colors.success,
+                }}
               >
                 {item.owedCentavos > 0 ? formatPHP(item.owedCentavos) : 'Paid'}
               </Text>

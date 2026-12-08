@@ -17,12 +17,25 @@ import { lowStockProducts, oversellWarning } from '../logic/stock';
 import type { Product } from '../types';
 import { PrivateStoreNotice } from './private-store-notice';
 import { ProductRow } from './product-row';
+import { ShortcutGrid, type Shortcut } from './shortcut-grid';
+import { colors } from '@/theme';
 
 /** Props for {@link SellView}. */
 export interface SellViewProps {
   /** Navigate to another Store screen, e.g. `/store/utang`. */
   onNavigate: (href: string) => void;
 }
+
+const SHORTCUTS: Shortcut[] = [
+  { label: 'Lista', icon: 'cart', href: '/store/lista' },
+  { label: 'Calculator', icon: 'calculator', href: '/store/calculator' },
+  { label: 'Utang', icon: 'people', href: '/store/utang' },
+  { label: 'Profit', icon: 'trending-up', href: '/store/profit' },
+  { label: 'Products', icon: 'cube', href: '/store/products' },
+  { label: 'Restock', icon: 'add-circle', href: '/store/restock' },
+  { label: 'Expenses', icon: 'cash', href: '/store/expenses' },
+  { label: 'History', icon: 'time', href: '/store/history' },
+];
 
 /** How long the Undo bar stays visible. */
 const UNDO_MS = 6000;
@@ -91,18 +104,10 @@ export function SellView({ onNavigate }: SellViewProps) {
         contentContainerStyle={{ padding: 16 }}
         ListHeaderComponent={
           <View style={{ gap: 10, marginBottom: 12 }}>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              <Chip label="Lista" onPress={() => onNavigate('/store/lista')} />
-              <Chip label="Calculator" onPress={() => onNavigate('/store/calculator')} />
-              <Chip label="Utang" onPress={() => onNavigate('/store/utang')} />
-              <Chip label="Profit" onPress={() => onNavigate('/store/profit')} />
-              <Chip label="Products" onPress={() => onNavigate('/store/products')} />
-              {canWrite ? (
-                <Chip label="Restock" onPress={() => onNavigate('/store/restock')} />
-              ) : null}
-              <Chip label="Expenses" onPress={() => onNavigate('/store/expenses')} />
-              <Chip label="History" onPress={() => onNavigate('/store/history')} />
-            </View>
+            <ShortcutGrid
+              onNavigate={onNavigate}
+              shortcuts={SHORTCUTS.filter((item) => canWrite || item.href !== '/store/restock')}
+            />
             {canWrite ? (
               <>
                 <View
@@ -130,14 +135,14 @@ export function SellView({ onNavigate }: SellViewProps) {
                 ) : null}
               </>
             ) : (
-              <Text style={{ color: '#6b7280' }}>View only: the store owner records sales.</Text>
+              <Text style={{ color: colors.muted }}>View only: the store owner records sales.</Text>
             )}
             {low.length > 0 ? (
-              <Text style={{ color: '#b45309' }}>
+              <Text style={{ color: colors.warning }}>
                 Restock soon: {low.map((p) => p.name).join(', ')}
               </Text>
             ) : null}
-            {error ? <Text style={{ color: '#b91c1c' }}>{error}</Text> : null}
+            {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
           </View>
         }
         ListEmptyComponent={
@@ -168,10 +173,10 @@ export function SellView({ onNavigate }: SellViewProps) {
             justifyContent: 'space-between',
             gap: 12,
             padding: 12,
-            backgroundColor: '#111827',
+            backgroundColor: colors.text,
           }}
         >
-          <Text style={{ color: '#fff', flexShrink: 1 }}>{last.text}</Text>
+          <Text style={{ color: colors.onPrimary, flexShrink: 1 }}>{last.text}</Text>
           <Button title="Undo" variant="secondary" onPress={() => void undoLast()} />
         </View>
       ) : null}

@@ -12,6 +12,8 @@ import { useSales } from '../hooks/use-sales';
 import { useStoreAccess } from '../hooks/use-store-access';
 import { useUtang } from '../hooks/use-utang';
 import { PrivateStoreNotice } from './private-store-notice';
+import { EmptyState } from '@/components/ui/card';
+import { colors } from '@/theme';
 
 /** The 300 most recent sales, newest first. */
 export function HistoryView() {
@@ -45,8 +47,12 @@ export function HistoryView() {
       refreshing={loading}
       onRefresh={reload}
       contentContainerStyle={{ padding: 16 }}
-      ListHeaderComponent={error ? <Text style={{ color: '#b91c1c' }}>{error}</Text> : undefined}
-      ListEmptyComponent={loading ? undefined : <Text>No sales yet.</Text>}
+      ListHeaderComponent={
+        error ? <Text style={{ color: colors.danger }}>{error}</Text> : undefined
+      }
+      ListEmptyComponent={
+        loading ? undefined : <EmptyState icon="time-outline" message="No sales yet." />
+      }
       renderItem={({ item }) => (
         <ListItem
           title={`${item.qty} × ${productName.get(item.productId) ?? 'Removed product'}`}

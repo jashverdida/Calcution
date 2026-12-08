@@ -10,6 +10,8 @@ import { formatPHP } from '@/lib/money';
 import { useStoreAccess } from '../hooks/use-store-access';
 import { useStoreExpenses } from '../hooks/use-store-expenses';
 import { PrivateStoreNotice } from './private-store-notice';
+import { EmptyState } from '@/components/ui/card';
+import { colors } from '@/theme';
 
 /** Props for {@link ExpensesView}. */
 export interface ExpensesViewProps {
@@ -33,10 +35,12 @@ export function ExpensesView({ onNavigate }: ExpensesViewProps) {
           {canWrite ? (
             <Button title="Add expense" onPress={() => onNavigate('/store/expenses/new')} />
           ) : null}
-          {error ? <Text style={{ color: '#b91c1c' }}>{error}</Text> : null}
+          {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
         </View>
       }
-      ListEmptyComponent={loading ? undefined : <Text>No store expenses yet.</Text>}
+      ListEmptyComponent={
+        loading ? undefined : <EmptyState icon="cash-outline" message="No store expenses yet." />
+      }
       renderItem={({ item }) => (
         <Pressable
           disabled={!canWrite}

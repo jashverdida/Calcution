@@ -6,6 +6,7 @@
 import { Text, View } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { useFamily } from '../hooks/use-family';
+import { colors } from '@/theme';
 
 /** Explains the problem and offers a retry. */
 export function ConnectionProblem() {
@@ -16,7 +17,7 @@ export function ConnectionProblem() {
       <Text>
         Connect to the internet once so the app can load your family. After that it works offline.
       </Text>
-      {error ? <Text style={{ color: '#6b7280' }}>{error}</Text> : null}
+      {error ? <Text style={{ color: colors.muted }}>{error}</Text> : null}
       <Button title="Try again" onPress={() => void refresh()} />
     </View>
   );

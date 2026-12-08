@@ -19,6 +19,7 @@ import { useSync } from '@/lib/offline';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ListItem } from '@/components/ui/list-item';
+import { colors } from '@/theme';
 
 const ROLE_LABELS: Record<Role, string> = {
   admin: 'Admin',
@@ -134,7 +135,7 @@ export default function SettingsScreen() {
         >
           {family.inviteCode}
         </Text>
-        <Text style={{ textAlign: 'center', color: '#6b7280' }}>{copied ? 'Copied!' : ' '}</Text>
+        <Text style={{ textAlign: 'center', color: colors.muted }}>{copied ? 'Copied!' : ' '}</Text>
       </Pressable>
       {isAdmin ? (
         <Button

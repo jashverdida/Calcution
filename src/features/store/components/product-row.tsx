@@ -6,6 +6,7 @@ import { Pressable, Text, View } from 'react-native';
 import { formatPHP } from '@/lib/money';
 import { stockStatus } from '../logic/stock';
 import type { Product } from '../types';
+import { colors, radius, space } from '@/theme';
 
 /** Props for {@link ProductRow}. */
 export interface ProductRowProps {
@@ -18,7 +19,7 @@ export interface ProductRowProps {
   disabled?: boolean;
 }
 
-const STATUS_COLOR = { ok: '#15803d', low: '#b45309', out: '#b91c1c' } as const;
+const STATUS_COLOR = { ok: colors.success, low: colors.warning, out: colors.danger } as const;
 
 /** Large tappable row. Tapping sells `qty` pieces immediately (with Undo on the screen). */
 export function ProductRow({ product, qty, onQtyChange, onSell, disabled }: ProductRowProps) {
@@ -28,8 +29,12 @@ export function ProductRow({ product, qty, onQtyChange, onSell, disabled }: Prod
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        borderBottomWidth: 1,
-        borderBottomColor: '#e5e7eb',
+        paddingHorizontal: space.md,
+        marginBottom: space.sm,
+        backgroundColor: colors.surface,
+        borderWidth: 1,
+        borderColor: colors.border,
+        borderRadius: radius.md,
       }}
     >
       <Pressable
@@ -52,7 +57,14 @@ export function ProductRow({ product, qty, onQtyChange, onSell, disabled }: Prod
             accessibilityRole="button"
             accessibilityLabel="Less"
             onPress={() => onQtyChange(Math.max(1, qty - 1))}
-            style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
+            style={{
+              width: 48,
+              height: 48,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: radius.pill,
+              backgroundColor: colors.primarySoft,
+            }}
           >
             <Text style={{ fontSize: 28 }}>−</Text>
           </Pressable>
@@ -63,7 +75,14 @@ export function ProductRow({ product, qty, onQtyChange, onSell, disabled }: Prod
             accessibilityRole="button"
             accessibilityLabel="More"
             onPress={() => onQtyChange(qty + 1)}
-            style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}
+            style={{
+              width: 48,
+              height: 48,
+              alignItems: 'center',
+              justifyContent: 'center',
+              borderRadius: radius.pill,
+              backgroundColor: colors.primarySoft,
+            }}
           >
             <Text style={{ fontSize: 28 }}>+</Text>
           </Pressable>

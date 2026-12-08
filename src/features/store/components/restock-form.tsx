@@ -9,6 +9,7 @@ import { Chip } from '@/components/ui/chip';
 import { Input } from '@/components/ui/input';
 import { validateRestockForm } from '../logic/validate-store';
 import type { Product } from '../types';
+import { colors } from '@/theme';
 
 /** Props for {@link RestockForm}. */
 export interface RestockFormProps {
@@ -84,7 +85,7 @@ export function RestockForm({ products, initialProductId, onSubmit }: RestockFor
         <Text style={{ flexShrink: 1 }}>Use this as the product&apos;s new cost</Text>
         <Switch value={updateCost} onValueChange={setUpdateCost} />
       </View>
-      {submitError ? <Text style={{ color: '#b91c1c' }}>{submitError}</Text> : null}
+      {submitError ? <Text style={{ color: colors.danger }}>{submitError}</Text> : null}
       <Button title="Add stock" onPress={submit} loading={busy} />
     </ScrollView>
   );

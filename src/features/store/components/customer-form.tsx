@@ -7,6 +7,7 @@ import { ScrollView, Text } from 'react-native';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { validateCustomerName } from '../logic/validate-store';
+import { colors } from '@/theme';
 
 /** Props for {@link CustomerForm}. */
 export interface CustomerFormProps {
@@ -44,7 +45,7 @@ export function CustomerForm({ onSubmit }: CustomerFormProps) {
     >
       <Input label="Customer name" value={name} onChangeText={setName} error={error} />
       <Input label="Note (optional)" value={note} onChangeText={setNote} />
-      {submitError ? <Text style={{ color: '#b91c1c' }}>{submitError}</Text> : null}
+      {submitError ? <Text style={{ color: colors.danger }}>{submitError}</Text> : null}
       <Button title="Save customer" onPress={submit} loading={busy} />
     </ScrollView>
   );

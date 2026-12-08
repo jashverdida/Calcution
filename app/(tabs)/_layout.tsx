@@ -1,4 +1,6 @@
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, View, type ColorValue } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Redirect, Tabs, useRouter } from 'expo-router';
 import { BottomTabBar } from 'expo-router/js-tabs';
 import { useSession } from '@/features/auth';
@@ -8,14 +10,14 @@ import { SyncBanner } from '@/lib/offline';
 import { colors } from '@/theme';
 
 /**
- * Builds a tab icon from an emoji, so no icon library is needed until the UI phase.
+ * Builds a tab icon.
  *
- * @param emoji - Character to show above the tab label.
+ * @param name - Ionicons glyph name.
  * @returns A `tabBarIcon` renderer.
  */
-function emojiIcon(emoji: string) {
-  return function TabIcon({ size }: { size: number }) {
-    return <Text style={{ fontSize: size * 0.8 }}>{emoji}</Text>;
+function tabIcon(name: keyof typeof Ionicons.glyphMap) {
+  return function TabIcon({ color, size }: { color: ColorValue; size: number }) {
+    return <Ionicons name={name} size={size} color={color as string} />;
   };
 }
 
@@ -35,6 +37,7 @@ export default function TabsLayout() {
   return (
     <>
       <ReminderSync />
+      <StatusBar style="light" />
       <Tabs
         screenOptions={{ tabBarActiveTintColor: colors.primary }}
         tabBar={(props) => (
@@ -47,19 +50,19 @@ export default function TabsLayout() {
         <Tabs.Screen name="index" options={{ href: null }} />
         <Tabs.Screen
           name="store"
-          options={{ title: 'Store', headerShown: false, tabBarIcon: emojiIcon('🏪') }}
+          options={{ title: 'Store', headerShown: false, tabBarIcon: tabIcon('storefront') }}
         />
         <Tabs.Screen
           name="household"
-          options={{ title: 'Household', headerShown: false, tabBarIcon: emojiIcon('🏠') }}
+          options={{ title: 'Household', headerShown: false, tabBarIcon: tabIcon('home') }}
         />
         <Tabs.Screen
           name="bills"
-          options={{ title: 'Bills', headerShown: false, tabBarIcon: emojiIcon('🧾') }}
+          options={{ title: 'Bills', headerShown: false, tabBarIcon: tabIcon('receipt') }}
         />
         <Tabs.Screen
           name="settings"
-          options={{ title: 'Settings', headerShown: false, tabBarIcon: emojiIcon('⚙️') }}
+          options={{ title: 'Settings', headerShown: false, tabBarIcon: tabIcon('settings') }}
         />
       </Tabs>
     </>

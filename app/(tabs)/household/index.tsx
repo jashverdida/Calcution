@@ -17,6 +17,8 @@ import {
 } from '@/features/household';
 import { monthKey } from '@/lib/dates';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/card';
+import { colors } from '@/theme';
 
 /** Household ledger: balance, filters and the list of entries. */
 export default function HouseholdScreen() {
@@ -62,10 +64,14 @@ export default function HouseholdScreen() {
             months={availableMonths(entries, new Date())}
             categories={usedCategories(entries)}
           />
-          {error ? <Text style={{ color: '#b91c1c' }}>{error}</Text> : null}
+          {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
         </View>
       }
-      ListEmptyComponent={loading ? undefined : <Text>No entries for these filters.</Text>}
+      ListEmptyComponent={
+        loading ? undefined : (
+          <EmptyState icon="wallet-outline" message="No entries for these filters." />
+        )
+      }
       renderItem={({ item }) => (
         <EntryListItem
           entry={item}

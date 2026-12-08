@@ -1,9 +1,10 @@
 /**
- * Plain list row with a title, optional subtitle and optional right-hand content.
+ * Card-style list row with a title, optional subtitle and optional right-hand content.
  * @module components/ui/list-item
  */
 import type { ReactNode } from 'react';
 import { Text, View } from 'react-native';
+import { colors, fontSize, radius, space } from '@/theme';
 
 /** Props for {@link ListItem}. */
 export interface ListItemProps {
@@ -13,23 +14,29 @@ export interface ListItemProps {
   right?: ReactNode;
 }
 
-/** A simple row used in lists (members, entries, bills...). */
+/** A row used in lists (members, entries, bills...). */
 export function ListItem({ title, subtitle, right }: ListItemProps) {
   return (
     <View
       style={{
-        minHeight: 56,
+        minHeight: 68,
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
-        paddingVertical: 8,
-        borderBottomWidth: 1,
-        borderBottomColor: '#e5e7eb',
+        gap: space.md,
+        padding: space.md,
+        marginBottom: space.sm,
+        backgroundColor: colors.surface,
+        borderWidth: 1,
+        borderColor: colors.border,
+        borderRadius: radius.md,
       }}
     >
-      <View style={{ flexShrink: 1 }}>
-        <Text style={{ fontSize: 16 }}>{title}</Text>
-        {subtitle ? <Text style={{ color: '#6b7280' }}>{subtitle}</Text> : null}
+      <View style={{ flex: 1 }}>
+        <Text style={{ fontSize: fontSize.md, fontWeight: '700', color: colors.text }}>
+          {title}
+        </Text>
+        {subtitle ? <Text style={{ color: colors.muted }}>{subtitle}</Text> : null}
       </View>
       {right}
     </View>

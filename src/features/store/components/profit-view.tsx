@@ -12,6 +12,8 @@ import { useStoreAccess } from '../hooks/use-store-access';
 import { shiftAnchor, todayAnchor } from '../logic/periods';
 import type { PeriodKind } from '../types';
 import { PrivateStoreNotice } from './private-store-notice';
+import { Card, Hero } from '@/components/ui/card';
+import { colors } from '@/theme';
 
 const KINDS: { kind: PeriodKind; label: string }[] = [
   { kind: 'day', label: 'Day' },
@@ -27,7 +29,7 @@ function Line({ label, centavos, bold }: { label: string; centavos: number; bold
         style={{
           fontWeight: bold ? '800' : '600',
           fontSize: bold ? 18 : 16,
-          color: bold && centavos < 0 ? '#b91c1c' : '#111827',
+          color: bold && centavos < 0 ? colors.danger : colors.text,
         }}
       >
         {formatPHP(centavos)}
@@ -68,16 +70,19 @@ export function ProfitView() {
           onPress={() => setAnchor(shiftAnchor(kind, anchor, 1))}
         />
       </View>
-      {error ? <Text style={{ color: '#b91c1c' }}>{error}</Text> : null}
+      {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
       {loading ? <Text>Loading...</Text> : null}
-      <Line label="Sales (revenue)" centavos={summary.revenue} />
-      <Line label="Cost of goods" centavos={-summary.cost} />
-      <Line label="Gross profit" centavos={summary.grossProfit} bold />
-      <Line label="Store expenses" centavos={-summary.expenses} />
-      <Line label="Net profit" centavos={summary.netProfit} bold />
-      <Text style={{ color: '#6b7280' }}>
-        {summary.saleCount} sales · {summary.itemCount} pieces
-      </Text>
+      <Hero label="Net profit" value={formatPHP(summary.netProfit)} />
+      <Card>
+        <Line label="Sales (revenue)" centavos={summary.revenue} />
+        <Line label="Cost of goods" centavos={-summary.cost} />
+        <Line label="Gross profit" centavos={summary.grossProfit} bold />
+        <Line label="Store expenses" centavos={-summary.expenses} />
+        <Line label="Net profit" centavos={summary.netProfit} bold />
+        <Text style={{ color: colors.muted }}>
+          {summary.saleCount} sales · {summary.itemCount} pieces
+        </Text>
+      </Card>
     </ScrollView>
   );
 }

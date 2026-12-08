@@ -3,6 +3,8 @@ import { FlatList, Text, View } from 'react-native';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { BillListItem, billStatus, currentOccurrence, useBills, type Bill } from '@/features/bills';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/card';
+import { colors } from '@/theme';
 
 /** Bills & installments, soonest due first. */
 export default function BillsScreen() {
@@ -41,11 +43,16 @@ export default function BillsScreen() {
       ListHeaderComponent={
         <View style={{ gap: 12, marginBottom: 12 }}>
           <Button title="Add bill" onPress={() => router.push('/bills/new')} />
-          {error ? <Text style={{ color: '#b91c1c' }}>{error}</Text> : null}
+          {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
         </View>
       }
       ListEmptyComponent={
-        loading ? undefined : <Text>No bills yet. Add WiFi, electricity, water...</Text>
+        loading ? undefined : (
+          <EmptyState
+            icon="receipt-outline"
+            message="No bills yet. Add WiFi, electricity, water..."
+          />
+        )
       }
       renderItem={({ item }) => (
         <BillListItem

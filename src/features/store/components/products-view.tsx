@@ -10,6 +10,8 @@ import { useProducts } from '../hooks/use-products';
 import { useStoreAccess } from '../hooks/use-store-access';
 import { stockStatus } from '../logic/stock';
 import { PrivateStoreNotice } from './private-store-notice';
+import { EmptyState } from '@/components/ui/card';
+import { colors } from '@/theme';
 
 /** Props for {@link ProductsView}. */
 export interface ProductsViewProps {
@@ -33,10 +35,12 @@ export function ProductsView({ onNavigate }: ProductsViewProps) {
           {canWrite ? (
             <Button title="Add product" onPress={() => onNavigate('/store/products/new')} />
           ) : null}
-          {error ? <Text style={{ color: '#b91c1c' }}>{error}</Text> : null}
+          {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
         </View>
       }
-      ListEmptyComponent={loading ? undefined : <Text>No products yet.</Text>}
+      ListEmptyComponent={
+        loading ? undefined : <EmptyState icon="cube-outline" message="No products yet." />
+      }
       renderItem={({ item }) => (
         <Pressable
           disabled={!canWrite}

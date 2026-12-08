@@ -4,6 +4,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { billOccurrences, parsePaymentAmount, useBills } from '@/features/bills';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { colors } from '@/theme';
 
 /**
  * Confirm a payment. The amount is prefilled with the planned amount but can be changed (for bills
@@ -50,7 +51,7 @@ export default function PayBillScreen() {
         error={error}
         keyboardType="decimal-pad"
       />
-      <Text style={{ color: '#6b7280' }}>
+      <Text style={{ color: colors.muted }}>
         This also adds an expense to the Household ledger (category: Bills).
       </Text>
       <Button title="Mark as paid" onPress={submit} loading={busy} />

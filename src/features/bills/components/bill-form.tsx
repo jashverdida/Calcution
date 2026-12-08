@@ -12,6 +12,8 @@ import { formatPHP } from '@/lib/money';
 import { installmentAmount } from '../logic/installments';
 import { validateBillForm, type BillFormValues } from '../logic/validate-bill';
 import type { Bill, BillInput } from '../types';
+import { DateField } from '@/components/ui/date-field';
+import { colors } from '@/theme';
 
 /** Props for {@link BillForm}. */
 export interface BillFormProps {
@@ -113,7 +115,7 @@ export function BillForm({ initial, submitLabel, onSubmit }: BillFormProps) {
             keyboardType="number-pad"
           />
           {preview && lastAmount !== null ? (
-            <Text style={{ color: '#6b7280' }}>
+            <Text style={{ color: colors.muted }}>
               Monthly: {formatPHP(preview.amountCentavos)}
               {lastAmount !== preview.amountCentavos ? `, last month ${formatPHP(lastAmount)}` : ''}
             </Text>
@@ -135,12 +137,11 @@ export function BillForm({ initial, submitLabel, onSubmit }: BillFormProps) {
         error={errors.dueDay}
         keyboardType="number-pad"
       />
-      <Input
-        label={isInstallment ? 'First installment month (YYYY-MM-DD)' : 'Starts (YYYY-MM-DD)'}
+      <DateField
+        label={isInstallment ? 'First installment month' : 'Starts'}
         value={values.startDate}
-        onChangeText={(t) => set('startDate', t)}
+        onChange={(t) => set('startDate', t)}
         error={errors.startDate}
-        autoCapitalize="none"
       />
       <Input
         label="Remind me this many days before (0 = only on the due date)"
@@ -153,7 +154,7 @@ export function BillForm({ initial, submitLabel, onSubmit }: BillFormProps) {
         <Text>Active (inactive bills get no reminders)</Text>
         <Switch value={values.active} onValueChange={(v) => set('active', v)} />
       </View>
-      {submitError ? <Text style={{ color: '#b91c1c' }}>{submitError}</Text> : null}
+      {submitError ? <Text style={{ color: colors.danger }}>{submitError}</Text> : null}
       <Button title={submitLabel} onPress={submit} loading={busy} />
     </ScrollView>
   );

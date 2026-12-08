@@ -1,20 +1,21 @@
 /**
- * Design tokens: warm, high-contrast, light mode only. Use these instead of literal values.
+ * Design tokens: green, high-contrast, light mode only. Use these instead of literal values.
  * @module theme
  */
 
 /** Colors. `primary` and `text` are dark enough to read in bright sunlight. */
 export const colors = {
-  primary: '#C2410C',
-  primaryPressed: '#9A3412',
-  primarySoft: '#FFEDD5',
-  background: '#FFF7ED',
+  primary: '#15803D',
+  primaryPressed: '#166534',
+  primarySoft: '#DCFCE7',
+  background: '#F4F9F5',
   surface: '#FFFFFF',
   text: '#1C1917',
   muted: '#57534E',
   border: '#D6D3D1',
   danger: '#B91C1C',
   success: '#15803D',
+  warning: '#B45309',
   onPrimary: '#FFFFFF',
 } as const;
 
@@ -26,3 +27,11 @@ export const radius = { md: 12, lg: 24, pill: 999 } as const;
 
 /** Font sizes, on the large side for easy reading. */
 export const fontSize = { sm: 14, md: 17, lg: 20, xl: 28 } as const;
+
+/** Header and background shared by every stack, so all screens match the sign-in screens. */
+export const stackScreenOptions = {
+  headerStyle: { backgroundColor: colors.primary },
+  headerTintColor: colors.onPrimary,
+  headerTitleStyle: { fontWeight: '800' },
+  contentStyle: { backgroundColor: colors.background },
+} as const;

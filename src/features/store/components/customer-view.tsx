@@ -13,6 +13,7 @@ import { useStoreAccess } from '../hooks/use-store-access';
 import { useUtang } from '../hooks/use-utang';
 import { customerBalance, validatePayment } from '../logic/credit';
 import { PrivateStoreNotice } from './private-store-notice';
+import { colors } from '@/theme';
 
 /** Props for {@link CustomerView}. */
 export interface CustomerViewProps {
@@ -79,7 +80,13 @@ export function CustomerView({ customerId, onDeleted }: CustomerViewProps) {
       <Text style={{ fontSize: 22, fontWeight: '700' }}>{customer.name}</Text>
       {customer.note ? <Text>{customer.note}</Text> : null}
       <Text>Owes</Text>
-      <Text style={{ fontSize: 32, fontWeight: '800', color: owed > 0 ? '#b91c1c' : '#15803d' }}>
+      <Text
+        style={{
+          fontSize: 32,
+          fontWeight: '800',
+          color: owed > 0 ? colors.danger : colors.success,
+        }}
+      >
         {formatPHP(owed)}
       </Text>
 

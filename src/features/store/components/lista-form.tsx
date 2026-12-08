@@ -10,6 +10,7 @@ import { Chip } from '@/components/ui/chip';
 import { Input } from '@/components/ui/input';
 import { validateListaForm, type ListaFormResult } from '../logic/lista';
 import type { Product, ShoppingItem, ShoppingItemInput } from '../types';
+import { colors } from '@/theme';
 
 /** Props for {@link ListaForm}. */
 export interface ListaFormProps {
@@ -90,7 +91,7 @@ export function ListaForm({ products, initial, submitLabel, onSubmit }: ListaFor
         error={errors.price}
         keyboardType="decimal-pad"
       />
-      {submitError ? <Text style={{ color: '#b91c1c' }}>{submitError}</Text> : null}
+      {submitError ? <Text style={{ color: colors.danger }}>{submitError}</Text> : null}
       <Button title={submitLabel} onPress={submit} loading={busy} />
     </ScrollView>
   );

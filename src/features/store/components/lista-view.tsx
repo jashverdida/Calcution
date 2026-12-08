@@ -12,6 +12,8 @@ import { useProducts } from '../hooks/use-products';
 import { useStoreAccess } from '../hooks/use-store-access';
 import { listaTotals, restockableItems } from '../logic/lista';
 import { PrivateStoreNotice } from './private-store-notice';
+import { EmptyState, Hero } from '@/components/ui/card';
+import { colors } from '@/theme';
 
 /** Props for {@link ListaView}. */
 export interface ListaViewProps {
@@ -77,23 +79,18 @@ export function ListaView({ onNavigate }: ListaViewProps) {
       contentContainerStyle={{ padding: 16, gap: 8 }}
       ListHeaderComponent={
         <View style={{ gap: 8 }}>
-          <Text style={{ fontSize: 28, fontWeight: '700' }}>
-            In cart: {formatPHP(totals.cartCentavos)}
-          </Text>
-          <Text style={{ fontSize: 16 }}>Whole list: {formatPHP(totals.allCentavos)}</Text>
-          {totals.leftCentavos !== null ? (
-            <Text
-              style={{
-                fontSize: 20,
-                fontWeight: '700',
-                color: totals.leftCentavos < 0 ? '#b91c1c' : '#15803d',
-              }}
-            >
-              {totals.leftCentavos < 0
-                ? `Over budget by ${formatPHP(-totals.leftCentavos)}`
-                : `Left: ${formatPHP(totals.leftCentavos)}`}
+          <Hero label="In cart" value={formatPHP(totals.cartCentavos)}>
+            <Text style={{ color: colors.onPrimary }}>
+              Whole list: {formatPHP(totals.allCentavos)}
             </Text>
-          ) : null}
+            {totals.leftCentavos !== null ? (
+              <Text style={{ fontSize: 20, fontWeight: '800', color: colors.onPrimary }}>
+                {totals.leftCentavos < 0
+                  ? `⚠️ Over budget by ${formatPHP(-totals.leftCentavos)}`
+                  : `Left: ${formatPHP(totals.leftCentavos)}`}
+              </Text>
+            ) : null}
+          </Hero>
           <Input
             label="Budget (₱)"
             value={budgetText ?? (budgetCentavos === null ? '' : String(budgetCentavos / 100))}
@@ -106,18 +103,21 @@ export function ListaView({ onNavigate }: ListaViewProps) {
           {canWrite ? (
             <Button title="Add item" onPress={() => onNavigate('/store/lista/new')} />
           ) : null}
-          {error ? <Text style={{ color: '#b91c1c' }}>{error}</Text> : null}
+          {error ? <Text style={{ color: colors.danger }}>{error}</Text> : null}
         </View>
       }
-      ListEmptyComponent={loading ? undefined : <Text>Nothing on the list yet.</Text>}
+      ListEmptyComponent={
+        loading ? undefined : <EmptyState icon="cart-outline" message="Nothing on the list yet." />
+      }
       renderItem={({ item }) => (
         <View
           style={{
             flexDirection: 'row',
             alignItems: 'center',
             gap: 8,
-            borderBottomWidth: 1,
-            borderBottomColor: '#e5e7eb',
+            paddingHorizontal: 12,
+            backgroundColor: colors.surface,
+            borderRadius: 12,
           }}
         >
           <Pressable
@@ -138,7 +138,7 @@ export function ListaView({ onNavigate }: ListaViewProps) {
               <Text style={{ fontSize: 18 }}>
                 {item.qty} × {item.name}
               </Text>
-              <Text style={{ color: '#6b7280' }}>
+              <Text style={{ color: colors.muted }}>
                 {item.unitPriceCentavos
                   ? `${formatPHP(item.unitPriceCentavos)} each · ${formatPHP(item.qty * item.unitPriceCentavos)}`
                   : 'No price yet'}

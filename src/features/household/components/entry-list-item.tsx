@@ -7,6 +7,7 @@ import { ListItem } from '@/components/ui/list-item';
 import { toManilaDateString } from '@/lib/dates';
 import { formatPHP } from '@/lib/money';
 import type { HouseholdEntry } from '../types';
+import { colors } from '@/theme';
 
 /** Props for {@link EntryListItem}. */
 export interface EntryListItemProps {
@@ -33,7 +34,7 @@ export function EntryListItem({ entry, memberName, onPress }: EntryListItemProps
         title={entry.category}
         subtitle={subtitle}
         right={
-          <Text style={{ fontWeight: '700', color: incoming ? '#15803d' : '#b91c1c' }}>
+          <Text style={{ fontWeight: '700', color: incoming ? colors.success : colors.danger }}>
             {incoming ? '+' : '-'}
             {formatPHP(entry.amountCentavos)}
           </Text>

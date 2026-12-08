@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { validateProductForm, type ProductFormValues } from '../logic/validate-store';
 import type { Product, ProductInput } from '../types';
+import { colors } from '@/theme';
 
 /** Props for {@link ProductForm}. */
 export interface ProductFormProps {
@@ -91,7 +92,7 @@ export function ProductForm({ initial, submitLabel, onSubmit }: ProductFormProps
         error={errors.threshold}
         keyboardType="number-pad"
       />
-      {submitError ? <Text style={{ color: '#b91c1c' }}>{submitError}</Text> : null}
+      {submitError ? <Text style={{ color: colors.danger }}>{submitError}</Text> : null}
       <Button title={submitLabel} onPress={submit} loading={busy} />
     </ScrollView>
   );

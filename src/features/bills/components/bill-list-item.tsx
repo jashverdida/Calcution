@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { ListItem } from '@/components/ui/list-item';
 import { formatPHP } from '@/lib/money';
 import type { Bill, BillOccurrence, BillStatus } from '../types';
+import { colors } from '@/theme';
 
 /** Props for {@link BillListItem}. */
 export interface BillListItemProps {
@@ -49,7 +50,7 @@ export function BillListItem({ bill, occurrence, status, onOpen, onMarkPaid }: B
               <Button title="Mark paid" variant="secondary" onPress={onMarkPaid} />
             </View>
           ) : (
-            <Text style={{ color: '#15803d', fontWeight: '700' }}>Done</Text>
+            <Text style={{ color: colors.success, fontWeight: '700' }}>Done</Text>
           )
         }
       />

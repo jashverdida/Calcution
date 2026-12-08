@@ -8,6 +8,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Input } from '@/components/ui/input';
 import { formatPHP, pesosToCentavos } from '@/lib/money';
 import { change, evaluate, pressKey } from '../logic/calculator';
+import { colors } from '@/theme';
 
 const ROWS = [
   ['C', '⌫', '÷'],
@@ -27,7 +28,7 @@ export function Calculator() {
 
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 8 }} keyboardShouldPersistTaps="handled">
-      <Text style={{ fontSize: 20, color: '#6b7280', textAlign: 'right' }}>
+      <Text style={{ fontSize: 20, color: colors.muted, textAlign: 'right' }}>
         {expression || '0'}
       </Text>
       <Text style={{ fontSize: 40, fontWeight: '700', textAlign: 'right' }}>
@@ -48,7 +49,7 @@ export function Calculator() {
                 borderRadius: 8,
                 alignItems: 'center',
                 justifyContent: 'center',
-                backgroundColor: pressed ? '#d1d5db' : '#f3f4f6',
+                backgroundColor: pressed ? colors.border : colors.primarySoft,
               })}
             >
               <Text style={{ fontSize: 28 }}>{key}</Text>
@@ -63,7 +64,13 @@ export function Calculator() {
         keyboardType="decimal-pad"
       />
       {sukli !== null ? (
-        <Text style={{ fontSize: 28, fontWeight: '700', color: sukli < 0 ? '#b91c1c' : '#15803d' }}>
+        <Text
+          style={{
+            fontSize: 28,
+            fontWeight: '700',
+            color: sukli < 0 ? colors.danger : colors.success,
+          }}
+        >
           {sukli < 0 ? `Kulang: ${formatPHP(-sukli)}` : `Sukli: ${formatPHP(sukli)}`}
         </Text>
       ) : null}

@@ -1,9 +1,10 @@
 import { Stack } from 'expo-router';
+import { stackScreenOptions } from '@/theme';
 
 /** Store stack: Sell is home; the rest are reached from the shortcut chips. */
 export default function StoreLayout() {
   return (
-    <Stack>
+    <Stack screenOptions={stackScreenOptions}>
       <Stack.Screen name="index" options={{ title: 'Store' }} />
       <Stack.Screen name="products/index" options={{ title: 'Products' }} />
       <Stack.Screen name="products/new" options={{ title: 'Add product' }} />

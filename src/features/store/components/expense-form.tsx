@@ -11,6 +11,8 @@ import { toManilaDateString } from '@/lib/dates';
 import { DEFAULT_STORE_EXPENSE_CATEGORIES } from '../logic/categories';
 import { validateExpenseForm, type ExpenseFormValues } from '../logic/validate-store';
 import type { StoreExpense, StoreExpenseInput } from '../types';
+import { DateField } from '@/components/ui/date-field';
+import { colors } from '@/theme';
 
 /** Props for {@link ExpenseForm}. */
 export interface ExpenseFormProps {
@@ -85,14 +87,14 @@ export function ExpenseForm({ initial, submitLabel, onSubmit }: ExpenseFormProps
         ))}
       </View>
       <Input label="Note (optional)" value={values.note} onChangeText={(t) => set('note', t)} />
-      <Input
-        label="Date (YYYY-MM-DD)"
+      <DateField
+        label="Date"
         value={values.dateText}
-        onChangeText={(t) => set('dateText', t)}
+        onChange={(t) => set('dateText', t)}
         error={errors.date}
-        autoCapitalize="none"
+        max={toManilaDateString(new Date())}
       />
-      {submitError ? <Text style={{ color: '#b91c1c' }}>{submitError}</Text> : null}
+      {submitError ? <Text style={{ color: colors.danger }}>{submitError}</Text> : null}
       <Button title={submitLabel} onPress={submit} loading={busy} />
     </ScrollView>
   );
