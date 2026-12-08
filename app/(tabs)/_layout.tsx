@@ -4,7 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Redirect, Tabs, useRouter } from 'expo-router';
 import { BottomTabBar } from 'expo-router/js-tabs';
 import { useSession } from '@/features/auth';
-import { ReminderSync } from '@/features/bills';
+import { NotificationIcon, ReminderSync } from '@/features/bills';
 import { ConnectionProblem, useFamily } from '@/features/family';
 import { SyncBanner } from '@/lib/offline';
 import { colors } from '@/theme';
@@ -61,6 +61,14 @@ export default function TabsLayout() {
         <Tabs.Screen
           name="bills"
           options={{ title: t('Bills'), headerShown: false, tabBarIcon: tabIcon('receipt') }}
+        />
+        <Tabs.Screen
+          name="notifications"
+          options={{
+            title: t('Alerts'),
+            headerShown: false,
+            tabBarIcon: (props) => <NotificationIcon {...props} />,
+          }}
         />
         <Tabs.Screen
           name="settings"

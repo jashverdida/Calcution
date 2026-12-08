@@ -4,6 +4,8 @@
  */
 export { BillForm } from './components/bill-form';
 export { BillListItem } from './components/bill-list-item';
+export { NotificationIcon } from './components/notification-icon';
+export { NotificationsView } from './components/notifications-view';
 export { ReminderSync } from './components/reminder-sync';
 export { BILL_OPS } from './ops';
 export { billOpHandlers } from './sync';

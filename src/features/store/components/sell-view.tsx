@@ -35,7 +35,7 @@ const SHORTCUTS: Shortcut[] = [
   { label: 'Products', icon: 'cube', href: '/store/products' },
   { label: 'Restock', icon: 'add-circle', href: '/store/restock' },
   { label: 'Expenses', icon: 'cash', href: '/store/expenses' },
-  { label: 'History', icon: 'time', href: '/store/history' },
+  { label: 'Transactions', icon: 'swap-vertical', href: '/store/transactions' },
 ];
 
 /** How long the Undo bar stays visible. */

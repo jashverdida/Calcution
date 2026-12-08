@@ -2,6 +2,9 @@ import { Stack } from 'expo-router';
 import { stackScreenOptions } from '@/theme';
 import { useT } from '@/lib/i18n';
 
+/** Keeps the list underneath when another tab opens a Bills screen. */
+export const unstable_settings = { initialRouteName: 'index' };
+
 /** Bills stack: list, add, mark paid, bill detail. */
 export default function BillsLayout() {
   const t = useT();

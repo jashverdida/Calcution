@@ -6,7 +6,15 @@
  */
 import type { Op } from '@/lib/offline';
 import { STORE_OPS } from '../ops';
-import type { CreditEntry, Customer, Product, Sale, ShoppingItem, StoreExpense } from '../types';
+import type {
+  CreditEntry,
+  Customer,
+  Product,
+  Sale,
+  ShoppingItem,
+  StoreExpense,
+  Restock,
+} from '../types';
 import { inPeriod, type PeriodRange } from './periods';
 
 const num = (v: unknown) => v as number;
@@ -266,6 +274,28 @@ export function applyListaOps(items: readonly ShoppingItem[], ops: readonly Op[]
       result = result.map((i) => (i.id === p.id ? next() : i));
     } else if (op.type === STORE_OPS.listaDelete) {
       result = result.filter((i) => i.id !== p.id);
+    }
+  }
+  return result;
+}
+
+/**
+ * Restocks with unsynced ones added.
+ *
+ * @param restocks - Server (or cached) restocks.
+ * @param ops - Waiting operations, oldest first.
+ */
+export function applyRestockOps(restocks: readonly Restock[], ops: readonly Op[]): Restock[] {
+  const result = [...restocks];
+  for (const { type, payload: p } of ops) {
+    if (type === STORE_OPS.restockCreate && !result.some((r) => r.id === p.id)) {
+      result.push({
+        id: str(p.id),
+        productId: str(p.productId),
+        qty: num(p.qty),
+        unitCostCentavos: num(p.unitCostCentavos),
+        restockedAt: str(p.restockedAt),
+      });
     }
   }
   return result;

@@ -3,6 +3,7 @@
 Change log for Calcution, newest first. Details of each decision are in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## 2026-12-08
+- Transactions archive in the Store; new Alerts tab for due bills and reminders.
 - Easier lista (type to add, +/- quantity, ticked items move down), clearer calculator; fixed screen jumping and lost quick taps.
 - Language option in Settings: English, Bisaya, Tagalog.
 - Green redesign of every screen: summary cards, icon shortcuts, real tab icons, calendar date picker.

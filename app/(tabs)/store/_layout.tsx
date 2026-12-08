@@ -23,7 +23,7 @@ export default function StoreLayout() {
       <Stack.Screen name="lista/new" options={{ title: t('Add to lista') }} />
       <Stack.Screen name="lista/[id]" options={{ title: t('Edit item') }} />
       <Stack.Screen name="calculator" options={{ title: t('Calculator') }} />
-      <Stack.Screen name="history" options={{ title: t('Sales history') }} />
+      <Stack.Screen name="transactions" options={{ title: t('Transactions') }} />
     </Stack>
   );
 }

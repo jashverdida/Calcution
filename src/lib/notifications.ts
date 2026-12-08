@@ -85,22 +85,3 @@ export async function syncReminders(specs: readonly ReminderSpec[]): Promise<boo
   }
   return true;
 }
-
-/**
- * Schedules a notification a few seconds from now, to check that notifications work on this device.
- *
- * @param seconds - Delay before it appears (default 5).
- * @returns `false` if permission was denied.
- */
-export async function sendTestNotification(seconds = 5): Promise<boolean> {
-  if (!(await ensureNotificationPermission())) return false;
-  await Notifications.scheduleNotificationAsync({
-    content: { title: 'Family Ledger', body: 'Reminders are working.' },
-    trigger: {
-      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
-      seconds,
-      channelId: REMINDER_CHANNEL_ID,
-    },
-  });
-  return true;
-}
