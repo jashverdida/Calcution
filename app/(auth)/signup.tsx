@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Alert, ScrollView } from 'react-native';
-import { Link, Redirect, useRouter } from 'expo-router';
-import { signUp, useSession, validateCredentials } from '@/features/auth';
+import { Alert } from 'react-native';
+import { Redirect, useRouter } from 'expo-router';
+import { AuthScreen, signUp, useSession, validateCredentials } from '@/features/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
@@ -36,9 +36,11 @@ export default function SignupScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
+    <AuthScreen title="Create your account" subtitle="Next, you will create or join your family.">
       <Input
         label="Email"
+        icon="mail-outline"
+        placeholder="you@example.com"
         value={email}
         onChangeText={setEmail}
         error={errors.email}
@@ -48,14 +50,22 @@ export default function SignupScreen() {
       />
       <Input
         label="Password"
+        icon="lock-closed-outline"
+        placeholder="At least 8 characters"
         value={password}
         onChangeText={setPassword}
         error={errors.password}
         secureTextEntry
+        autoCapitalize="none"
         autoComplete="new-password"
+        onSubmitEditing={submit}
       />
       <Button title="Create account" onPress={submit} loading={busy} />
-      <Link href="/login">Have an account? Log in</Link>
-    </ScrollView>
+      <Button
+        title="Have an account? Log in"
+        variant="link"
+        onPress={() => router.replace('/login')}
+      />
+    </AuthScreen>
   );
 }

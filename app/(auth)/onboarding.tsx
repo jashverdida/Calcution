@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Alert, ScrollView, Text } from 'react-native';
+import { Alert, Text } from 'react-native';
 import { Redirect } from 'expo-router';
-import { signOut, useSession } from '@/features/auth';
+import { AuthScreen, signOut, useSession } from '@/features/auth';
 import {
   createFamily,
   isValidInviteCode,
@@ -11,6 +11,9 @@ import {
 } from '@/features/family';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { colors, fontSize } from '@/theme';
+
+const heading = { fontSize: fontSize.md, fontWeight: '800', color: colors.text } as const;
 
 /** First-run screen: create a new family or join one with an invite code. */
 export default function OnboardingScreen() {
@@ -56,15 +59,31 @@ export default function OnboardingScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
-      <Input label="Your name" value={displayName} onChangeText={setDisplayName} />
-      <Text style={{ fontWeight: '700', marginTop: 12 }}>Create a family</Text>
-      <Input label="Family name" value={familyName} onChangeText={setFamilyName} />
+    <AuthScreen title="Set up your family" subtitle="Create a new one, or join with a code.">
+      <Input
+        label="Your name"
+        icon="person-outline"
+        value={displayName}
+        onChangeText={setDisplayName}
+      />
+      <Text style={heading}>Create a family</Text>
+      <Input
+        label="Family name"
+        icon="home-outline"
+        value={familyName}
+        onChangeText={setFamilyName}
+      />
       <Button title="Create family" onPress={create} loading={busy} />
-      <Text style={{ fontWeight: '700', marginTop: 12 }}>Or join one</Text>
-      <Input label="Invite code" value={code} onChangeText={setCode} autoCapitalize="characters" />
+      <Text style={heading}>Or join one</Text>
+      <Input
+        label="Invite code"
+        icon="key-outline"
+        value={code}
+        onChangeText={setCode}
+        autoCapitalize="characters"
+      />
       <Button title="Join family" onPress={join} loading={busy} variant="secondary" />
-      <Button title="Log out" onPress={() => void signOut()} variant="secondary" />
-    </ScrollView>
+      <Button title="Log out" onPress={() => void signOut()} variant="link" />
+    </AuthScreen>
   );
 }

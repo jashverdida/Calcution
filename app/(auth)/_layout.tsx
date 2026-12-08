@@ -11,5 +11,5 @@ export default function AuthLayout() {
   if (sessionLoading || familyLoading) return <ActivityIndicator style={{ flex: 1 }} />;
   if (session && profile) return <Redirect href="/" />;
   if (session && !profile && error) return <ConnectionProblem />;
-  return <Stack />;
+  return <Stack screenOptions={{ headerShown: false }} />;
 }

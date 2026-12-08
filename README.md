@@ -75,7 +75,8 @@ and [docs/](docs/) for architecture, schema and decisions.
 1. Install Node 20+ and run `npm install`.
 2. Create a `.env` file with `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` (your Supabase project values).
 3. Create a Supabase project. In the SQL editor, run each file in `supabase/migrations/` in order (`0001`, `0002`, ...). For development, turn off Authentication > Providers > Email > "Confirm email".
-4. Build a development client (notifications do not work in Expo Go):
+4. For "Forgot password", edit Supabase > Authentication > Emails > Reset Password so the message contains the code `{{ .Token }}`. The built-in email service only suits testing; set up custom SMTP so family members receive it.
+5. Build a development client (notifications do not work in Expo Go):
    `npx eas build --profile development --platform android`, install it, then `npm run dev-client`.
 
 ## Scripts

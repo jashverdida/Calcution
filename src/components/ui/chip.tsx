@@ -3,6 +3,7 @@
  * @module components/ui/chip
  */
 import { Pressable, Text } from 'react-native';
+import { colors } from '@/theme';
 
 /** Props for {@link Chip}. */
 export interface ChipProps {
@@ -24,11 +25,13 @@ export function Chip({ label, selected, onPress }: ChipProps) {
         borderRadius: 20,
         justifyContent: 'center',
         borderWidth: 1,
-        borderColor: '#1d4ed8',
-        backgroundColor: selected ? '#1d4ed8' : 'transparent',
+        borderColor: colors.primary,
+        backgroundColor: selected ? colors.primary : 'transparent',
       }}
     >
-      <Text style={{ color: selected ? '#fff' : '#1d4ed8', fontWeight: '600' }}>{label}</Text>
+      <Text style={{ color: selected ? colors.onPrimary : colors.primary, fontWeight: '600' }}>
+        {label}
+      </Text>
     </Pressable>
   );
 }

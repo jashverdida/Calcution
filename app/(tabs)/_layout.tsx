@@ -5,6 +5,7 @@ import { useSession } from '@/features/auth';
 import { ReminderSync } from '@/features/bills';
 import { ConnectionProblem, useFamily } from '@/features/family';
 import { SyncBanner } from '@/lib/offline';
+import { colors } from '@/theme';
 
 /**
  * Builds a tab icon from an emoji, so no icon library is needed until the UI phase.
@@ -35,6 +36,7 @@ export default function TabsLayout() {
     <>
       <ReminderSync />
       <Tabs
+        screenOptions={{ tabBarActiveTintColor: colors.primary }}
         tabBar={(props) => (
           <View>
             <SyncBanner onPress={() => router.navigate('/settings/sync')} />

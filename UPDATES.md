@@ -3,6 +3,7 @@
 Change log for Calcution, newest first. Details of each decision are in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## 2026-12-08
+- Forgot password, and redesigned login, sign up and family setup screens.
 - Store: grocery list (lista) with budget and save-as-restock, and a calculator with sukli. Needs migration `0010`.
 - Sync banner moved above the tab bar; tab icons added.
 - **Phase 5: Offline support.** Local copy and sync queue for Household, Bills and Store.

@@ -1,13 +1,14 @@
 import { useState } from 'react';
-import { Alert, ScrollView } from 'react-native';
-import { Link, Redirect } from 'expo-router';
-import { signIn, useSession, validateCredentials } from '@/features/auth';
+import { Alert } from 'react-native';
+import { Redirect, useRouter } from 'expo-router';
+import { AuthScreen, signIn, useSession, validateCredentials } from '@/features/auth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
 /** Email + password login. */
 export default function LoginScreen() {
   const { session } = useSession();
+  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({});
@@ -30,9 +31,11 @@ export default function LoginScreen() {
   }
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }}>
+    <AuthScreen title="Welcome back" subtitle="Log in to your family's ledger.">
       <Input
         label="Email"
+        icon="mail-outline"
+        placeholder="you@example.com"
         value={email}
         onChangeText={setEmail}
         error={errors.email}
@@ -42,14 +45,27 @@ export default function LoginScreen() {
       />
       <Input
         label="Password"
+        icon="lock-closed-outline"
+        placeholder="Your password"
         value={password}
         onChangeText={setPassword}
         error={errors.password}
         secureTextEntry
+        autoCapitalize="none"
         autoComplete="password"
+        onSubmitEditing={submit}
+      />
+      <Button
+        title="Forgot password?"
+        variant="link"
+        onPress={() => router.push('/forgot-password')}
       />
       <Button title="Log in" onPress={submit} loading={busy} />
-      <Link href="/signup">No account? Sign up</Link>
-    </ScrollView>
+      <Button
+        title="New here? Create an account"
+        variant="link"
+        onPress={() => router.push('/signup')}
+      />
+    </AuthScreen>
   );
 }

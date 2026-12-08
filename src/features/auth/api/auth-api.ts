@@ -52,3 +52,37 @@ export function onSessionChange(callback: (session: Session | null) => void): ()
   const { data } = supabase.auth.onAuthStateChange((_event, session) => callback(session));
   return () => data.subscription.unsubscribe();
 }
+
+/**
+ * Emails a password reset code. Succeeds even for unknown emails, so accounts cannot be probed.
+ *
+ * @throws If the email cannot be sent (offline, or too many requests).
+ */
+export async function requestPasswordReset(email: string): Promise<void> {
+  const { error } = await supabase.auth.resetPasswordForEmail(email.trim());
+  if (error) throw new Error(error.message);
+}
+
+/**
+ * Checks the emailed code and sets the new password, leaving the user logged in. If the password
+ * is refused, the user is logged out again so the code alone never signs anyone in.
+ *
+ * @throws If the code is wrong or expired, or the password is refused.
+ */
+export async function resetPassword(params: {
+  email: string;
+  code: string;
+  password: string;
+}): Promise<void> {
+  const verified = await supabase.auth.verifyOtp({
+    email: params.email.trim(),
+    token: params.code.replace(/\s/g, ''),
+    type: 'recovery',
+  });
+  if (verified.error) throw new Error(verified.error.message);
+  const { error } = await supabase.auth.updateUser({ password: params.password });
+  if (error) {
+    await supabase.auth.signOut();
+    throw new Error(`${error.message}. Request a new code and try again.`);
+  }
+}
